@@ -2,6 +2,56 @@
 <!-- Lecture Notes: https://docs.google.com/document/d/19_NHqj9sMp7aZHMd1YsDTDurrWSyikInHuPrIO0ZvNM/edit?usp=drive_link   -->
 <!-------------------------------------------------------------------------------------------------------------------------->
 
+<!--
+  Permanent slide letters (data-letter). These IDs are stable reference marks and are never re-lettered.
+  HTML comments once used A-C for Democratic Witness and D-H for Pierian Spring; those comment labels
+  are recorded below but the official IDs are the letters in this list, assigned in current slide order.
+
+  a  Title
+  b  Before Photography: War as Art
+  c  Washington Crossing the Delaware
+  d  Death of General Warren
+  e  Death of General Wolfe
+  f  A Harvest of Death
+  g  Section I: The Camera Comes to War
+  h  Then Came the Camera
+  i  The Entrepreneur Photographers
+  j  How They Did It
+  k  What the Camera Could and Couldn't Show
+  l  The Silence of War
+  m  Photography Promised Truth
+  n  Section II: The Dead of Antietam
+  o  The Battle of Antietam
+  p  Brady Sends Gardner to Antietam
+  q  "The Dead of Antietam" (video)
+  r  What Made Antietam Different
+  s  Contemporary Reaction
+  t  Limits of Vision
+  u  Democratic Witness: When Seeing Becomes a Moral Choice  (former comment: Slide A)
+  v  Democratic Witness: What Democratic Witness Secures    (former comment: Slide B)
+  w  Democratic Witness Beyond Antietam                      (former comment: Slide C)
+  x  Section IIB: The Intimate War
+  y  The Intimate War: Cartes-de-Visite
+  z  Photography Enters the Home
+  aa Section III: Truth, Staging, and the Ethics of Seeing
+  ab Home of a Rebel Sharpshooter
+  ac The Staged Sharpshooter
+  ad Why the staging mattered
+  ae All Photographs Are Framed
+  af Race, Class, and the Frame
+  ag Controlling the Frame: Sojourner Truth
+  ah Section IV: The Camera and National Memory
+  ai Ordinary Soldiers and Democratic Monuments
+  aj Whose Truth?
+  ak Pierian Spring Independent Study divider
+  al Independent Study: The lineage                         (former comment: Slide D)
+  am Independent Study: Jacob Riis                          (former comment: Slide E)
+  an Independent Study: Dorothea Lange                      (former comment: Slide F)
+  ao Independent Study: Gordon Parks                        (former comment: Slide G)
+  ap Independent Study: Check Yourself                      (former comment: Slide H)
+-->
+
+
 
 
 <!doctype html>
@@ -161,8 +211,8 @@
         /* Actual image styling */
         .slide-image {
             max-width: 90%;
-            max-height: 65vh;
-            margin: 0 auto;
+            max-height: 700px;
+            margin: 0.4em auto 0 auto;
             display: block;
             border: 4px solid var(--medium-brown);
             box-shadow: 0 8px 30px rgba(0,0,0,0.5);
@@ -315,6 +365,7 @@
     
 	.slide-image.smaller {
     max-width: 80%;
+    max-height: 620px;
 }
 
 
@@ -469,7 +520,7 @@
             margin-top: 0.4em;
         }
         .is-photo-row img {
-            max-height: 62vh;
+            max-height: 680px;
             width: auto;
             max-width: 46%;
             border: 4px solid var(--medium-brown);
@@ -482,8 +533,152 @@
         }
         .is-photo-row.landscape img {
             max-width: 54%;
-            max-height: 58vh;
+            max-height: 620px;
         }
+
+
+        /* Hide podium notes if they are ever left outside aside.notes */
+        .reveal .slides section > .podium-notes { display: none !important; }
+
+        /* Beat Reveal's ".reveal .slides section img { max-height: 95% }" so px caps actually apply */
+        .reveal .slides section img.slide-image {
+            display: block;
+            width: fit-content;
+            height: auto;
+            max-width: 90%;
+            max-height: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .reveal .slides section img.slide-image.smaller {
+            max-width: 80%;
+            max-height: 620px;
+        }
+        .reveal .slides section .photo-row img,
+        .reveal .slides section img.fit-img {
+            width: auto;
+            height: auto;
+            max-width: 100%;
+            max-height: 680px;
+        }
+        .reveal .slides section .pair-images img {
+            width: auto;
+            max-width: 42%;
+            max-height: 360px;
+            height: auto;
+        }
+        .reveal .slides section .is-photo-row img {
+            max-height: 680px;
+        }
+        .reveal .slides section .is-photo-row.landscape img {
+            max-height: 620px;
+        }
+        .reveal .slides section .cdv-grid img,
+        .reveal .slides section .cdv-placeholder img {
+            max-height: 340px;
+            width: auto;
+            height: auto;
+        }
+
+        /* Permanent slide letter, a little larger and brighter than the house-style default */
+        .slide-letter {
+            position: fixed;
+            bottom: 14px;
+            left: 18px;
+            color: #FFF4C2;
+            opacity: 1;
+            text-shadow: 0 0 4px rgba(0,0,0,0.75);
+            font-family: 'Crimson Pro', 'Playfair Display', serif;
+            font-weight: 600;
+            font-size: 28px;
+            line-height: 1;
+            letter-spacing: 0.04em;
+            background: none;
+            border: none;
+            padding: 0;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* Image zoom */
+        .reveal .slides section img {
+            cursor: zoom-in;
+        }
+        .image-lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.9);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: zoom-out;
+            padding: 2vh 2vw;
+        }
+        .image-lightbox[hidden] { display: none !important; }
+        .image-lightbox img {
+            max-width: 96vw;
+            max-height: 96vh;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            cursor: zoom-out;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.7);
+            border: 2px solid var(--medium-brown);
+        }
+
+        .photo-row {
+            display: flex;
+            gap: 2em;
+            align-items: center;
+            justify-content: center;
+            margin-top: 0.4em;
+            min-height: 0;
+        }
+        .photo-row > div {
+            flex: 1;
+            min-width: 0;
+        }
+        .photo-row img,
+        .photo-row .fit-img {
+            display: block;
+            width: auto;
+            height: auto;
+            max-width: 100%;
+            max-height: 680px;
+            object-fit: contain;
+            margin: 0 auto;
+            border: 4px solid var(--medium-brown);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+        }
+        .photo-row .photo-copy {
+            flex: 1;
+            text-align: left;
+        }
+
+        .cdv-grid {
+            max-height: 780px;
+        }
+        .cdv-placeholder {
+            max-height: 340px;
+        }
+
+        .pair-images {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 2em;
+            margin-top: 1em;
+        }
+        .pair-images img {
+            width: auto;
+            max-width: 42%;
+            max-height: 360px;
+            height: auto;
+            object-fit: contain;
+            border: 3px solid var(--medium-brown);
+        }
+
 
 	</style>
 	
@@ -494,7 +689,7 @@
         <div class="slides">
 
             <!-- SLIDE 1: Title -->
-            <section>
+            <section data-letter="a">
                 <h1>Through the Lens of War</h1>
                 <p class="subtitle">Civil War Photography and the Making of Modern Memory</p>
                 <p class="centered" style="margin-top: 2em; color: var(--slate-gray);">HIST 101</p>
@@ -510,15 +705,15 @@
                             <li>Recognize whose stories were told—and whose were left out</li>
                         </ul>
                     </div>
-                </aside>
                     <div class="podium-notes">
                         <p><strong>Podium (FA26):</strong> This lecture has the full 75-minute class period on Tuesday, Dec. 1, 2026. No trimming is needed. Teach the deck in full, including the embedded video "The Dead of Antietam" (about 1 minute 39 seconds). Thursday is the abbreviated Civil War analysis, then The Myth of the Lost Cause in full.</p>
                     </div>
+                </aside>
 
             </section>
 
 			    <!-- SLIDE 4: Before Photography -->
-            <section>
+            <section data-letter="b">
                 <h2>Before Photography: War as Art</h2>
                 <p style="font-size: 1.3em; text-align: center; margin: 2em 0;">War existed only through <span class="key-term">narrative memory</span></p>
 				
@@ -549,7 +744,7 @@
             </section>
 
             <!-- SLIDE 5: Washington Crossing the Delaware -->
-            <section>
+            <section data-letter="c">
                 <img src="images/pre-photo_war_paintings/1884px-Washington_Crossing_the_Delaware_by_Emanuel_Leutze,_MMA-NYC,_1851.webp" alt="Washington Crossing the Delaware" class="slide-image">
                 <p class="image-caption"><em>Washington Crossing the Delaware,</em> | Artist: Emanuel Leutze, 1851</p>
                 
@@ -569,7 +764,7 @@
             </section>
 
             <!-- SLIDE 6: Death of General Warren -->
-            <section>
+            <section data-letter="d">
                 <img src="images/pre-photo_war_paintings/The_Death_of_General_Warren_at_the_Battle_of_Bunker's_Hill,_June_17,_1775.webp"
      alt="The Death of General Warren at the Battle of Bunker's_Hill"
      class="slide-image smaller">
@@ -593,7 +788,7 @@
 
             <!-- SLIDE 7: Death of General Wolfe -->
 
-            <section>
+            <section data-letter="e">
                 <img src="images/pre-photo_war_paintings/1620px-Benjamin_West_005.webp" alt="The Death of General Wolfe"  class="slide-image smaller">
                 <p class="image-caption"><em>The Death of General Wolfe</em> | Artist: Benjamin West, 1770</p>
                 
@@ -613,7 +808,7 @@
             </section>
 			
 			 <!-- SLIDE 3: Opening Image - Harvest of Death -->
-            <section>
+            <section data-letter="f">
                 <img src="images/1324px-Timothy_H._O'Sullivan_(American_-_A_Harvest_of_Death_-_Google_Art_Project.webp" alt="A Harvest of Death by Timothy O'Sullivan/Alexander Gardner, Gettysburg, July 1863" class="slide-image">
                 <p class="image-caption">Alexander Gardner, "A Harvest of Death," Gettysburg, July 1863</p>
                 
@@ -629,7 +824,7 @@
             </section>
 
 			<!-- SECTION SLIDE: The Camera Comes to War -->
-<section data-background-color="var(--dark-sepia)">
+<section data-letter="g" data-background-color="var(--dark-sepia)">
     <div style="text-align: center; padding: 3em 2em;">
         <h1 style="font-size: 3.5em; margin-bottom: 0.5em; color: var(--muted-gold); text-shadow: 3px 3px 6px rgba(0,0,0,0.7);">Section I</h1>
         <h2 style="font-size: 2.5em; margin-bottom: 1.5em; color: var(--cream); text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">The Camera Comes to War</h2>
@@ -656,7 +851,7 @@
     </aside>
 </section>
 			
-            <section>
+            <section data-letter="h">
     <h2>Then Came the Camera</h2>
 
     <div style="display: flex; align-items: flex-start; gap: 2em;">
@@ -707,7 +902,7 @@
 
                     
                                     <!-- SLIDE 5: The Entrepreneurs -->
-            <section>
+            <section data-letter="i">
                 <h2>The Entrepreneur Photographers</h2>
                 <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 2em; margin: 2em 0;">
                     <div style="text-align: center;">
@@ -743,7 +938,7 @@
             </section>
 
                                     <!-- SLIDE 5B: How They Did It -->
-            <section>
+            <section data-letter="j">
                 <h2>How They Did It</h2>
                 <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5em; margin: 1em 0; align-items: start;">
                     <div style="text-align: center;">
@@ -780,7 +975,7 @@
             </section>
 
             <!-- SLIDE 6: Technology's Limits -->
-<section>
+<section data-letter="k">
     <h2>What the Camera Could – and Couldn't – Show</h2>
 
     <div style="display: flex; align-items: flex-start; gap: 2em;">
@@ -834,32 +1029,23 @@
 
 			<!-- SLIDE: The Silence of War -->
 
-            <section>
-<h2>The Silence of War</h2>
-                <div style="display: flex; gap: 2em; align-items: center; height: 75vh;">
-
-                    <div style="flex: 1;">
-
-                        <img src="images/960px-Confederate_dead_on_Matthews_Hill,_Bull_Run_(i.e._Antietam)_LCCN2012647848.webp" alt="Confederate dead at Antietam" style="width: 100%; max-height: 65vh; object-fit: contain; border: 4px solid var(--medium-brown); box-shadow: 0 8px 30px rgba(0,0,0,0.5);">
-
+            <section data-letter="l">
+                <h2>The Silence of War</h2>
+                <div class="photo-row">
+                    <div>
+                        <img class="fit-img" src="images/960px-Confederate_dead_on_Matthews_Hill,_Bull_Run_(i.e._Antietam)_LCCN2012647848.webp" alt="Confederate dead at Antietam">
                     </div>
-
-                    <div style="flex: 1; text-align: left;">
-
+                    <div class="photo-copy">
                         <p style="font-size: 1.3em; color: var(--cream); line-height: 1.6;">Technology fundamentally shaped what Americans saw of the war:</p>
-						<ol>
-							<li><span class="key-term">Aftermath, not action</span></li>
-							<li><span class="key-term">The dead, not the dying</span></li>
-							<li><span class="key-term">Silence, not screaming</span></li>
+                        <ol>
+                            <li><span class="key-term">Aftermath, not action</span></li>
+                            <li><span class="key-term">The dead, not the dying</span></li>
+                            <li><span class="key-term">Silence, not screaming</span></li>
                         </ol>
-                        <div class="key-point" style="margin-top: 2em;">
-
+                        <div class="key-point" style="margin-top: 1em;">
                             <p> Resulting images constrained by what technology allowed. Visual memory was already selective, even before human choices entered the picture.</p>
-
                         </div>
-
                     </div>
-
                 </div>
 
                 
@@ -882,7 +1068,7 @@
 
             </section>
 			
-			<section>
+			<section data-letter="m">
 				<h2>Photography Promised Truth; delivered curated selections</h2>
 				<p>The Camera's mechanical objectivity <em>always</em> shaped by human choices</p>
 			<ol>
@@ -899,7 +1085,7 @@
 			</section>
 			
            <!-- SECTION SLIDE: The Dead of Antietam -->
-<section data-background-color="var(--dark-sepia)">
+<section data-letter="n" data-background-color="var(--dark-sepia)">
     <div style="text-align: center; padding: 3em 2em;">
         <h1 style="font-size: 3.5em; margin-bottom: 0.5em; color: var(--muted-gold); text-shadow: 3px 3px 6px rgba(0,0,0,0.7);">Section II</h1>
         <h2 style="font-size: 2.5em; margin-bottom: 1.5em; color: var(--cream); text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">The Dead of Antietam</h2>
@@ -928,7 +1114,7 @@
     </aside>
 </section>
 			
-			<section>
+			<section data-letter="o">
 
     <h2>The Battle of Antietam</h2>
 
@@ -965,7 +1151,7 @@
 
 </section>
 
-			<section>
+			<section data-letter="p">
 
     <h2>Brady Sends Gardner to Antietam</h2>
 
@@ -1087,7 +1273,7 @@
 
 			
 			<!-- SLIDE 7: Antietam - Video  -->
-            <section>
+            <section data-letter="q">
                 <h2>"The Dead of Antietam"</h2>
                 <div style="display: flex; justify-content: center; margin: 1em 0;">
                     <iframe width="960" height="540" src="https://www.youtube.com/embed/yYz-jMDWBuQ?si=2b8D_7oDQVFtJ0rY" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
@@ -1099,16 +1285,16 @@
                         <p>This video covers the October 1862 exhibition at Mathew Brady's New York gallery—the first time Americans saw photographs of their war dead.</p>
                         <p>Pay attention to: the public's reaction, what the <em>New York Times</em> said about it, and why this moment was so significant in American history.</p>
                     </div>
-                </aside>
                     <div class="podium-notes">
                         <p><strong>Podium (FA26):</strong> Keep this video. "The Dead of Antietam" runs about 1 minute 39 seconds.</p>
                     </div>
+                </aside>
 
             </section>
 
 
             <!-- SLIDE 8: Antietam Context -->
-            <section>
+            <section data-letter="r">
                 <h2>What Made Antietam Different</h2>
                 <ul>
                     <li><span class="key-term">Scale</span>: ~23,000 casualties in a single day was incomprehensible <br>The photographs gave that number faces -- no longer an abstraction</li>
@@ -1128,7 +1314,7 @@
                 </aside>
             </section>
 
-            <section>
+            <section data-letter="s">
 
     <h2>Contemporary Reaction</h2>
 
@@ -1173,7 +1359,7 @@
 
 
             <!-- SLIDE 10: Limits of Vision -->
-            <section>
+            <section data-letter="t">
                 <h2>Limits of Vision: <br>What Viewers Didn't See</h2>
                 <p>What viewers didn't see matters almost as what they did!</p>
 				<ul>
@@ -1210,7 +1396,7 @@
 
 <!-- ========================= -->
 
-<section>
+<section data-letter="u">
 
     <h1>Democratic Witness</h1>
 
@@ -1294,7 +1480,7 @@
 <!-- SLIDE B — The Concept     -->
 <!-- ========================= -->
 			
-			<section>
+			<section data-letter="v">
     <h1>Democratic Witness</h1>
 
     <p>
@@ -1386,7 +1572,7 @@
 
 <!-- ====================================== -->
 
-<section>
+<section data-letter="w">
 
     <h1>Democratic Witness Beyond Antietam</h1>
 
@@ -1515,7 +1701,7 @@
 </section>
 
 <!-- SECTION SLIDE: The Intimate War -->
-<section data-background-color="var(--dark-sepia)">
+<section data-letter="x" data-background-color="var(--dark-sepia)">
     <div style="text-align: center; padding: 3em 2em;">
         <h1 style="font-size: 3.5em; margin-bottom: 0.5em; color: var(--muted-gold); text-shadow: 3px 3px 6px rgba(0,0,0,0.7);">Section IIB</h1>
         <h2 style="font-size: 2.5em; margin-bottom: 1.5em; color: var(--cream); text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">The Intimate War</h2>
@@ -1548,7 +1734,7 @@
 
 
             <!-- SLIDE 11: Cartes-de-visite -->
-            <section>
+            <section data-letter="y">
                 <h2>The Intimate War: <span class="popup-trigger" onclick="togglePopup('cdv-popup')">Cartes-de-Visite</span></h2>
                 <div class="cdv-grid">
                     <div class="cdv-placeholder" style="padding: 0; border: none;">
@@ -1601,7 +1787,7 @@
             </section>
 
             <!-- SLIDE 12: CDV Key Point -->
-            <section>
+            <section data-letter="z">
                 <h2>Photography Enters the Home | Visual Memory becomes Personal</h2>
                 <ul>
                     <li>Brady's gallery was <span class="key-term">public spectacle</span>: crowds on Broadway gawking at the dead</li>
@@ -1628,7 +1814,7 @@
             </section>
 			
 			<!-- SECTION SLIDE: Truth, Staging, and the Ethics of Seeing -->
-<section data-background-color="var(--dark-sepia)">
+<section data-letter="aa" data-background-color="var(--dark-sepia)">
     <div style="text-align: center; padding: 3em 2em;">
         <h1 style="font-size: 3.5em; margin-bottom: 0.5em; color: var(--muted-gold); text-shadow: 3px 3px 6px rgba(0,0,0,0.7);">Section III</h1>
         <h2 style="font-size: 2.3em; margin-bottom: 1.5em; color: var(--cream); text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">Truth, Staging, and the Ethics of Seeing</h2>
@@ -1679,7 +1865,8 @@
     </aside>
 </section>
 			 <!-- SLIDE: Home of a Rebel Sharpshooter, 1863 -->
-            <section>
+            <section data-letter="ab">
+                <h2>Home of a Rebel Sharpshooter</h2>
                 <img src="images/1463px-Pennsylvania,_Gettysburg._The_Home_of_a_Rebel_Sharpshooter_-_NARA_-_533315.webp" alt="Home of a Rebel Sharpshooter" class="slide-image">
                 <p class="image-caption"><em>Alexander Gardner, "Home of a Rebel Sharpshooter," 1863</em></p>
                 
@@ -1687,17 +1874,18 @@
                     <div class="study-notes">
                         <h4>📚 Study Buddy Notes</h4>
                         <p>a Confederate sniper lies dead in his rocky nest at Devil's Den, his rifle propped beside him, killed at his post. It became one of the war's most iconic images. </p>
+                    </div>
                 </aside>
             </section>
                         <!-- SLIDE 13: The Staged Sharpshooter -->
-            <section>
+            <section data-letter="ac">
                 <h2>The Staged Sharpshooter</h2>
-                <div style="display: flex; gap: 2em; align-items: center; height: 80vh;">
-                    <div style="flex: 1; cursor: pointer;" onclick="togglePopup('sharpshooter-fullres')">
-                        <img src="images/1463px-Pennsylvania,_Gettysburg._The_Home_of_a_Rebel_Sharpshooter_-_NARA_-_533315.webp" alt="Home of a Rebel Sharpshooter" style="width: 100%; border: 4px solid var(--medium-brown); box-shadow: 0 8px 30px rgba(0,0,0,0.5);">
+                <div class="photo-row">
+                    <div>
+                        <img class="fit-img" src="images/1463px-Pennsylvania,_Gettysburg._The_Home_of_a_Rebel_Sharpshooter_-_NARA_-_533315.webp" alt="Home of a Rebel Sharpshooter">
                         <p class="image-caption">Alexander Gardner, "Home of a Rebel Sharpshooter," 1863<br><span style="font-size: 0.8em; color: var(--slate-gray);">(Click to enlarge)</span></p>
                     </div>
-                    <div style="flex: 1; text-align: left;">
+                    <div class="photo-copy">
                         <ul>
                             <li>The body was <span class="key-term">moved</span>—likely dragged 40 yards to a more photogenic spot</li>
                             <li>The rifle was a <span class="key-term">prop</span>—wrong model for a sharpshooter</li>
@@ -1705,14 +1893,8 @@
                         </ul>
                        <p>The most famous "authentic" photograph from Gettysburg was staged.
 </p>
-						<p style="margin-top: 1.5em;">This wasn't fraud—it was <span class="key-term">standard practice</span>.</p>
+						<p style="margin-top: 1em;">This wasn't fraud—it was <span class="key-term">standard practice</span>.</p>
                     </div>
-                </div>
-                
-                <!-- Full resolution popup -->
-                <div id="sharpshooter-fullres" class="popup" style="max-width: 90%; max-height: 90%;">
-                    <span class="popup-close" onclick="togglePopup('sharpshooter-fullres')">&times;</span>
-                    <img src="images/1463px-Pennsylvania,_Gettysburg._The_Home_of_a_Rebel_Sharpshooter_-_NARA_-_533315.webp" alt="Home of a Rebel Sharpshooter - Full Resolution" style="width: 100%; height: auto;">
                 </div>
                 
                 <aside class="notes">
@@ -1730,14 +1912,13 @@
             </section>
 
 				<!-- SLIDE 13A: Why it matters: not fraud but standard practice—what truth was he trying to tell?  -->
-<section>
-    <div style="display: flex; gap: 2em; align-items: center; height: 80vh;">
-        <div style="flex: 1; cursor: pointer;" onclick="togglePopup('sharpshooter-fullres')">
-            <img src="images/1463px-Pennsylvania,_Gettysburg._The_Home_of_a_Rebel_Sharpshooter_-_NARA_-_533315.webp" alt="Home of a Rebel Sharpshooter" style="width: 100%; border: 4px solid var(--medium-brown); box-shadow: 0 8px 30px rgba(0,0,0,0.5);">
+<section data-letter="ad">
+    <div class="photo-row">
+        <div>
+            <img class="fit-img" src="images/1463px-Pennsylvania,_Gettysburg._The_Home_of_a_Rebel_Sharpshooter_-_NARA_-_533315.webp" alt="Home of a Rebel Sharpshooter">
             <p class="image-caption">Alexander Gardner, "Home of a Rebel Sharpshooter," 1863<br><span style="font-size: 0.8em; color: var(--slate-gray);">(Click to enlarge)</span></p>
         </div>
-        
-        <div style="flex: 1; text-align: left;">
+        <div class="photo-copy">
             <p>This wasn't fraud in Gardner's mind—it was standard practice.</p>
             <ul>
                 <li>Photography was a business. He needed images that sold.</li>
@@ -1748,17 +1929,10 @@
                 <li class="fragment">Gardner wanted viewers to feel the war's tragedy—the young man who would never go home</li> 
                 <li class="fragment">The staging served that emotional truth even as it fabricated the specific details</li>
             </ul>
-            
             <div class="key-point fragment">
     <p>Is that acceptable? When does artistic shaping become deception?</p>
 </div>
         </div>
-    </div>
-    
-    <!-- Full resolution popup -->
-    <div id="sharpshooter-fullres" class="popup" style="max-width: 90%; max-height: 90%;">
-        <span class="popup-close" onclick="togglePopup('sharpshooter-fullres')">&times;</span>
-        <img src="images/1463px-Pennsylvania,_Gettysburg._The_Home_of_a_Rebel_Sharpshooter_-_NARA_-_533315.webp" alt="Home of a Rebel Sharpshooter - Full Resolution" style="width: 100%; height: auto;">
     </div>
     
     <aside class="notes">
@@ -1777,7 +1951,7 @@
     </aside>
 </section>
             <!-- SLIDE 15: Sontag's challenge: all photographs are framed, to frame is to exclude  -->
-            <section>
+            <section data-letter="ae">
                 <h2>All Photographs Are Framed</h2>
                 <div class="primary-source">
                     "To photograph is to frame, and to frame is to exclude."
@@ -1808,7 +1982,7 @@
 			<!-- Race and the frame: freedpeople, USCT regiments, Sojourner Truth -->
 
  <!-- SLIDE 17: Race, Class, and the Frame -->
-<section>
+<section data-letter="af">
     <h2>Race, Class, and the Frame</h2>
 
     <ul>
@@ -1823,15 +1997,11 @@
     </div>
 
     <!-- IMAGE ROW -->
-    <div style="display: flex; justify-content: center; gap: 2em; margin-top: 1.5em;">
+    <div class="pair-images">
        <img src="images/contraband.webp"
-     alt="Contraband"
-     style="width: 40%; height: auto; display: block; margin: 0 auto; border: 3px solid var(--medium-brown);">
-
-
+     alt="Contraband">
         <img src="images/1518px--Black_Soldier_in_Camp-_MET_DP248335.webp"
-             alt="Black Soldier in Camp"
-             style="max-width: 40%; height: auto; border: 3px solid var(--medium-brown);">
+             alt="Black Soldier in Camp">
     </div>
 
     <!-- POPUP -->
@@ -1858,7 +2028,7 @@
 </section>
            
 				<!-- SLIDE 16: Sojourner Truth -->
-<section>
+<section data-letter="ag">
     <h2>Controlling the Frame</h2>
     <div style="display: flex; gap: 2em; align-items: start;">
         <img src="images/Sojourner_Truth_carte-de-visite.webp" alt="Sojourner Truth carte-de-visite" style="width: 300px; border: 4px solid var(--medium-brown); box-shadow: 0 8px 30px rgba(0,0,0,0.5);">
@@ -1898,7 +2068,7 @@
 </section>
 		
 				<!-- SECTION SLIDE: The Camera and National Memory -->
-<section data-background-color="var(--dark-sepia)">
+<section data-letter="ah" data-background-color="var(--dark-sepia)">
     <div style="text-align: center; padding: 3em 2em;">
         <h1 style="font-size: 3.5em; margin-bottom: 0.5em; color: var(--muted-gold); text-shadow: 3px 3px 6px rgba(0,0,0,0.7);">Section IV</h1>
         <h2 style="font-size: 2.3em; margin-bottom: 1.5em; color: var(--cream); text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">The Camera and National Memory</h2>
@@ -1946,7 +2116,7 @@
 </section>
         
             <!-- SLIDE 18: Democratic monuments: ordinary soldiers now had visual records -->
-            <section>
+            <section data-letter="ai">
                 <h2>Ordinary Soldiers and Democratic Monuments</h2>
                 <ul>
                     <li>Monuments are selective: they tell us which deaths matter and which stories to remember.</li>
@@ -1971,7 +2141,7 @@
             </section>
 				
 				<!-- SLIDE: Key question: whose truth does this photograph serve? -->
-<section>
+<section data-letter="aj">
     <h2>Whose Truth?</h2>
     
     <div style="text-align: left; max-width: 900px; margin: 0 auto;">
@@ -2013,7 +2183,7 @@
 
 
             <!-- PIERIAN SPRING: OPTIONAL INDEPENDENT STUDY -->
-            <section class="divider" id="independent-study" data-background-color="#1B4332">
+            <section data-letter="ak" class="divider" id="independent-study" data-background-color="#1B4332">
                 <p class="kicker">Pierian Spring</p>
                 <h1>Independent Study</h1>
                 <p class="pier-sub">Optional: go deeper on your own</p>
@@ -2033,7 +2203,7 @@
             </section>
 
             <!-- SLIDE D: Lineage (from Democratic Witness) -->
-            <section id="is-lineage">
+            <section data-letter="al" id="is-lineage">
                 <p class="kicker">Independent Study · The lineage</p>
                 <h2>Democratic Witness in Photography</h2>
                 <p>Photography expands the circle of who gets to testify to reality.</p>
@@ -2057,7 +2227,7 @@
             </section>
 
             <!-- SLIDE E: Jacob Riis -->
-            <section id="is-riis">
+            <section data-letter="am" id="is-riis">
                 <p class="kicker">Independent Study · Jacob Riis</p>
                 <h2>Jacob Riis and Urban Poverty</h2>
                 <div class="is-photo-row">
@@ -2083,7 +2253,7 @@
             </section>
 
             <!-- SLIDE F: Dorothea Lange -->
-            <section id="is-lange">
+            <section data-letter="an" id="is-lange">
                 <p class="kicker">Independent Study · Dorothea Lange</p>
                 <h2>Dorothea Lange and Internment</h2>
                 <div class="is-photo-row landscape">
@@ -2110,7 +2280,7 @@
             </section>
 
             <!-- SLIDE G: Gordon Parks -->
-            <section id="is-parks">
+            <section data-letter="ao" id="is-parks">
                 <p class="kicker">Independent Study · Gordon Parks</p>
                 <h2>Gordon Parks</h2>
                 <div class="is-photo-row">
@@ -2136,7 +2306,7 @@
             </section>
 
             <!-- SLIDE H: Check Yourself -->
-            <section class="pier-quiz" id="check-yourself-is">
+            <section data-letter="ap" class="pier-quiz" id="check-yourself-is">
                 <p class="kicker">Independent Study · Check Yourself</p>
                 <h1>⏸ Check Yourself: After Antietam</h1>
                 <p class="mc-instr">Click an answer to see whether it is right, the correct answer, and why. Nothing to turn in.</p>
@@ -2187,7 +2357,12 @@
            
         </div>
     </div>
-    
+
+    <div id="letter-display" class="slide-letter" aria-hidden="true">a</div>
+    <div id="image-lightbox" class="image-lightbox" hidden>
+        <img alt="">
+    </div>
+
     <!-- Reveal.js and plugins from CDN -->
     <script src="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/reveal.js@5/plugin/notes/notes.js"></script>
@@ -2209,6 +2384,60 @@
             transitionSpeed: 'slow',
             plugins: [ RevealNotes, RevealHighlight, RevealZoom ]
         });
+
+
+        function updateLetter() {
+            const current = Reveal.getCurrentSlide();
+            const letter = current ? current.getAttribute('data-letter') || '?' : '?';
+            const el = document.getElementById('letter-display');
+            if (el) el.textContent = letter;
+        }
+        Reveal.on('ready', updateLetter);
+        Reveal.on('slidechanged', updateLetter);
+
+        (function () {
+            const box = document.getElementById('image-lightbox');
+            const boxImg = box.querySelector('img');
+            function closeLightbox() {
+                box.hidden = true;
+                boxImg.removeAttribute('src');
+            }
+            function openLightbox(img) {
+                const full = img.getAttribute('data-full-src') || img.getAttribute('src');
+                boxImg.alt = img.getAttribute('alt') || '';
+                boxImg.src = full;
+                box.hidden = false;
+            }
+            function isSlideImage(el) {
+                if (!el || el.tagName !== 'IMG') return false;
+                if (el.closest('#image-lightbox')) return false;
+                if (el.closest('aside.notes')) return false;
+                if (el.closest('.popup')) return false;
+                return !!el.closest('.reveal .slides');
+            }
+            document.addEventListener('click', function (e) {
+                if (!box.hidden) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    closeLightbox();
+                    return;
+                }
+                const img = e.target && e.target.closest ? e.target.closest('img') : null;
+                if (isSlideImage(img)) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    openLightbox(img);
+                }
+            }, true);
+            document.addEventListener('keydown', function (e) {
+                if (box.hidden) return;
+                if (e.key === 'Escape' || e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === ' ' || e.key === 'Enter') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') closeLightbox();
+                }
+            }, true);
+        })();
 
 
         // Check Yourself quiz: click an option to see whether it is right, the correct answer, and why.
