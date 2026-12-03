@@ -13,6 +13,9 @@
 
   VERSION: BOT_VERSION in the page script (single source of truth)
   CHANGELOG
+  v1.2 (2026-12-03) Export-only: per-message timestamps, session start/length, and verdict times.
+    Timestamps are stored in the page and are never sent to the model. The system prompt,
+    model, and max_tokens are unchanged from v1.1.
   v1.1 (2026-12-03) Prompt edits after the Fall 2026 evaluation of six student sessions.
     1. Tier 3 gate: source wording counts in the draft or in one counted reply, not wording
        the bot just quoted; two or more unanswered raised issues means Tier 2.
@@ -285,11 +288,73 @@ You may answer questions about assignment logistics: the response should be 300-
 
 ProfessorAustinBot is a friendly and encouraging tutor. He helps students think on a deeper level through supportive questions, confirms what they get right, and teaches when they are stuck.`;
     const WORKER_URL = 'https://phil120tutor.val.run/';
-    const BOT_VERSION = 'v1.1 (2026-12-03)';
+    const BOT_VERSION = 'v1.2 (2026-12-03)';
+
+    function formatStamp(date) {
+      if (!(date instanceof Date) || isNaN(date.getTime())) return 'time not recorded';
+      return date.toLocaleString(undefined, { timeZoneName: 'short' });
+    }
+
+    function formatDuration(ms) {
+      const totalSec = Math.max(0, Math.round(ms / 1000));
+      const minutes = Math.floor(totalSec / 60);
+      const seconds = totalSec % 60;
+      return minutes + ' min ' + seconds + ' sec';
+    }
+
+    function isVerdictMessage(msg) {
+      if (!msg || msg.role !== 'assistant') return false;
+      const first = String(msg.content || '').trimStart().split(/\r?\n/, 1)[0].replace(/\*\*/g, '').trim();
+      return /^VERDICT: Tier [123]\b/.test(first);
+    }
+
+    function buildTranscript(messages, now, tag) {
+      const firstStudent = messages.find(msg => msg.role === 'user');
+      const lastAfterDraft = firstStudent
+        ? messages.reduce((last, msg) => (msg.sentAt && firstStudent.sentAt && msg.sentAt >= firstStudent.sentAt ? msg : last), firstStudent)
+        : null;
+      const verdicts = messages.filter(isVerdictMessage);
+      const headerLines = [
+        'HIST 151 - Sources From the Past',
+        'ProfessorAustinBot conversation transcript',
+        'Chapter: ' + tag,
+        'Exported: ' + formatStamp(now),
+        'Bot version: ' + BOT_VERSION,
+        'Session started: ' + (firstStudent ? formatStamp(firstStudent.sentAt) : 'none yet'),
+        'Session length (draft sent to last message): ' + (
+          firstStudent && lastAfterDraft && firstStudent.sentAt && lastAfterDraft.sentAt
+            ? formatDuration(lastAfterDraft.sentAt - firstStudent.sentAt)
+            : 'none yet'
+        ),
+        'Verdict received: ' + (verdicts[0] ? formatStamp(verdicts[0].sentAt) : 'none yet')
+      ];
+      for (let i = 1; i < verdicts.length; i++) {
+        headerLines.push('Updated verdict received: ' + formatStamp(verdicts[i].sentAt));
+      }
+      headerLines.push(
+        'Page loaded: ' + (messages[0] && messages[0].role === 'assistant' ? formatStamp(messages[0].sentAt) : 'time not recorded') + ' (opening greeting; not used for session start)',
+        'Student messages (including draft): ' + messages.filter(msg => msg.role === 'user').length,
+        '',
+        'Student name: ______________________________',
+        '',
+        '==================================================',
+        ''
+      );
+      const header = headerLines.join('\n');
+      const body = messages
+        .map(msg => {
+          const who = msg.role === 'user' ? 'STUDENT' : 'PROFESSOR AUSTINBOT';
+          const note = (msg === messages[0] && msg.role === 'assistant') ? ' (page load)' : '';
+          return who + ' [' + formatStamp(msg.sentAt) + note + ']:\n' + msg.content + '\n';
+        })
+        .join('\n---\n\n');
+      return header + body;
+    }
 
     let messages = [
       {
         role: 'assistant',
+        sentAt: new Date(),
         content: `Hey! Welcome to virtual office hours — glad you stopped by. Today we're talking through:
 • William of Rubruck on Gender Roles among the Mongols (Sources from the Past, Ch. 17, p. 343)
 
@@ -404,7 +469,7 @@ Paste your draft whenever you're ready. Remember to export the full transcript a
       const userMessage = inputEl.value.trim();
       inputEl.value = '';
       sendBtn.disabled = true;
-      messages.push({ role: 'user', content: userMessage });
+      messages.push({ role: 'user', content: userMessage, sentAt: new Date() });
       setLoading(true);
 
       try {
@@ -415,6 +480,7 @@ Paste your draft whenever you're ready. Remember to export the full transcript a
             model: 'claude-opus-5-5',
             max_tokens: 4096,
             system: [{ type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral', ttl: '1h' } }],
+            // sentAt is page-side only and must not be included in the request body.
             messages: messages.slice(1).map(msg => ({ role: msg.role, content: msg.content }))
           })
         });
@@ -432,10 +498,10 @@ Paste your draft whenever you're ready. Remember to export the full transcript a
         const assistantMessage = extractAssistantMessage(data);
         if (!assistantMessage || !assistantMessage.trim()) throw new Error("Sorry, I didn't get a response. Please try again.");
 
-        messages.push({ role: 'assistant', content: assistantMessage });
+        messages.push({ role: 'assistant', content: assistantMessage, sentAt: new Date() });
       } catch (error) {
         console.error('ProfessorAustinBot error:', error);
-        messages.push({ role: 'assistant', content: 'An error occurred while contacting the server. Please try again. If this keeps happening, tell Professor Austin that the page loaded but the server request failed.' });
+        messages.push({ role: 'assistant', content: 'An error occurred while contacting the server. Please try again. If this keeps happening, tell Professor Austin that the page loaded but the server request failed.', sentAt: new Date() });
       }
       setLoading(false);
     }
@@ -466,25 +532,9 @@ Paste your draft whenever you're ready. Remember to export the full transcript a
         String(now.getMonth() + 1).padStart(2, '0') + '-' +
         String(now.getDate()).padStart(2, '0');
 
-      const header = [
-        'HIST 151 - Sources From the Past',
-        'ProfessorAustinBot conversation transcript',
-        'Chapter: ' + tag,
-        'Exported: ' + now.toLocaleString(),
-        'Bot version: ' + BOT_VERSION,
-        'Student messages (including draft): ' + messages.filter(msg => msg.role === 'user').length,
-        '',
-        'Student name: ______________________________',
-        '',
-        '==================================================',
-        ''
-      ].join('\n');
+      const transcript = buildTranscript(messages, now, tag);
 
-      const body = messages
-        .map(msg => `${msg.role === 'user' ? 'STUDENT' : 'PROFESSOR AUSTINBOT'}:\n${msg.content}\n`)
-        .join('\n---\n\n');
-
-      const blob = new Blob([header + body], { type: 'text/plain;charset=utf-8' });
+      const blob = new Blob([transcript], { type: 'text/plain;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
