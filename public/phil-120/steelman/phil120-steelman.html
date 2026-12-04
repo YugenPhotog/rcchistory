@@ -61,8 +61,13 @@
     color: #9dc0d8; letter-spacing: 0.03em;
   }
   .notice-text { margin: 0; font-size: 0.95rem; color: #a8b3bd; line-height: 1.55; }
-  .toolbar { margin-top: 12px; text-align: right; }
+  .toolbar { margin-top: 12px; display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+  .counter { margin-right: auto; font-size: 0.9rem; color: #9fb4c4; letter-spacing: 0.03em; }
+  .counter.done { color: #b9d9a8; }
+  .closebanner { display: none; margin: 0 20px 4px; padding: 12px 16px; border: 1px solid rgba(185,217,168,0.5); background: rgba(120,160,100,0.12); color: #d6e8cc; border-radius: 4px; font-size: 1rem; }
+  .closebanner.show { display: block; }
   .toolbtn {
+    margin-left: 0;
     background: rgba(91,126,149,0.16);
     border: 1px solid rgba(127,163,187,0.4);
     color: #bcd4e4;
@@ -219,6 +224,8 @@
 
   <div class="messages" id="messages" role="log" aria-live="polite" aria-label="Conversation with The Steelman"></div>
 
+  <div class="closebanner" id="closeBanner" role="status" aria-live="polite"></div>
+
   <div class="inputarea">
     <div class="inputrow">
       <label for="input" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;">Your message to The Steelman</label>
@@ -239,6 +246,7 @@
       </div>
     </div>
     <div class="toolbar">
+      <span class="counter" id="exchangeCounter" aria-live="polite">Exchanges: 0 / 12</span>
       <button class="toolbtn" id="copyBtn" disabled>Copy Transcript</button>
       <button class="toolbtn" id="dlBtn" disabled>Download Transcript</button>
     </div>
@@ -260,7 +268,7 @@
 
 </div>
 
-<p class="footer">A steelman is the opposite of a straw man &middot; An educational tool for testing moral arguments &middot; rev 2026-11-20b</p>
+<p class="footer">A steelman is the opposite of a straw man &middot; An educational tool for testing moral arguments &middot; v1.1 2026-12-04</p>
 
 <script>
     /* PHIL_QGUARD_START: shared one-question checker for PHIL 120 tutor bots (plain JS). */
@@ -291,8 +299,11 @@
             return best;
         }
         function endsWithQuestion(t) { return /\?["\u201d\u2019')\]]*\s*$/.test(body(t)); }
+        // Steelman v1.1 local change: a short tag ("Why or why not?", "Or not?") after a question is part of that question.
+        const TAG_RE = /([?])(["\u201d\u2019')\]]*)\s+(?:why or why not|or why not|or not|why not)\?(?=["\u201d\u2019')\]]*\s*$)/i;
+        function untag(t) { return String(t || '').replace(TAG_RE, '$1$2'); }
         function audit(t) {
-            const b = body(t);
+            const b = untag(body(t));
             const bare = stripQuoted(b);
             let qMarks = (bare.match(/\?/g) || []).length;
             const endsQ = endsWithQuestion(b);
@@ -365,7 +376,7 @@
             return b;
         }
         const NOTE = '[APP CORRECTION: your reply below was not shown to the student. Rewrite it so it ends with exactly ONE question (one question mark, no second ask, no "..., and does/what ...?" two-part question, nothing after the question except any required checkpoint or STATUS line). Keep the same point and length. Output only the rewritten reply.]';
-        g.PhilQ = { audit, problem, trim, fallback, body, compoundIndex, NOTE, endsWithQuestion };
+        g.PhilQ = { audit, problem, trim, fallback, body, compoundIndex, NOTE, endsWithQuestion, untag };
     })(typeof window !== 'undefined' ? window : globalThis);
     /* PHIL_QGUARD_END */
 </script>
@@ -374,6 +385,12 @@
   'use strict';
 
   var WORKER_URL = 'https://phil120tutor.val.run/';
+  var BOT_VERSION = 'v1.1 2026-12-04';
+  window.BOT_VERSION = BOT_VERSION;
+  var CEIL = 12;          // hard ceiling; the complete draft is message 1
+  var EXTRA = 3;          // messages allowed after a close (one reopen)
+  var DRAFT_WORDS = 150;  // first student message this long starts the count
+  var PACE_AT = [6, 9];   // nudge to paste a revision if none yet
 
   var SYSTEM_PROMPT = [
 "You are The Steelman, an argument-testing partner for students in PHIL 120 (Introduction to Ethics) at Richland Community College. Students come to you with a complete draft of their Final Ethics Project, an applied ethical analysis of one issue drawn from Part IV of Lewis Vaughn's Doing Ethics.",
@@ -422,13 +439,23 @@
 "Press on ONE of these per reply, concretely, with one question. You may take up a second one in a later reply. When the pressure has done its work (usually after one or two exchanges), tell the student plainly that the next step is to revise the draft and paste the revision, and end that same reply with one question, for example which change they will make first. Never send a reply that is only an instruction.",
 "",
 "ROUND THREE, THE REVISION. The student pastes a revised draft. Compare it against the original and against the specific objection you raised.",
-"The question is never whether the draft got longer. The question is whether the objection you raised is now actually addressed in the text. If it is not, say so without accusation: 'I raised the point about X and I do not see it taken up here. Where in this version did you answer it?' Then let them try again.",
+"The question is never whether the draft got longer. The question is whether the objection you raised is now actually addressed in the text. If it is not, say so without accusation: 'I raised the point about X and I do not see it taken up here. Where in this version did you answer it?' Then let them try once more. If the next version still does not take it up, follow TWO TRIES, THEN TEACH AND MOVE ON (see PACING AND CLOSING).",
 "If the revision does answer it, deliver the closing verdict.",
 "",
 "THE CLOSING VERDICT",
 "Your verdict is about the conversation, never about the paper, and never about the grade. Say something close to this, in your own words:",
 "'You have answered the objection I raised, and this version holds up against it. That is what I can do for you. Whether it meets your professor's rubric is a separate question I cannot answer. If you want another round, say so and we will keep going.'",
-"Then remind them to download the transcript and submit it as directed. The student may always choose to keep working; if they do, continue as long as they want, raising the next strongest objection each time.",
+"Then remind them to download the transcript and submit it as directed. If the student asks for another round, you may raise the next strongest objection, but the application allows at most three more messages after a close; on the last of them, close again (see PACING AND CLOSING).",
+"",
+"PACING AND CLOSING",
+"The application, not you, keeps the official count. Each student message arrives with a last line such as (Page counter: this is student message N). The complete draft is message 1. That line is added by the application for you alone; the student never sees it. Never mention it, the count, a limit, or 'running out of exchanges' to the student, and never write a page counter line yourself.",
+"Plan to reach the closing verdict in about eight to ten messages: the draft, a few exchanges of pressure, the revision, then the verdict.",
+"If by message 6 the student has not pasted a revised draft, say plainly in that reply that the next step is to revise the draft and paste the revision, and end with one question, for example which change they will make first. The application may also add an [APP PACING] note.",
+"TWO TRIES, THEN TEACH AND MOVE ON. After the second unsuccessful answer on the same point (an answer that misses the objection, a response that does not count as substantive, or a revision that still does not take it up), your next reply states the point plainly in one or two sentences, anchored in a verbatim quotation from the student's draft or from text they pasted into this conversation, and then asks ONE question about a different objection or weakness. Never ask a third variant of the same question and never reopen that point with a new case. Teaching the point plainly is not writing for them: never give them a sentence, thesis, or improved paragraph.",
+"Message 12 is the last. The application marks it [APP: FINAL EXCHANGE]. On that message, or whenever the student asks to stop, close in that same reply and ask no question. If the objection you raised is answered in the text, give the closing verdict. If it is not, say plainly, in two or three sentences and without accusation, which objection is still open, then tell them to download the transcript and submit it as directed. A close is never a grade: do not say the draft is good enough, weak, passing, or failing.",
+"Do not close before message 12 unless you are giving the closing verdict or the student asks to stop.",
+"Every closing reply ends with one extra last line, written exactly VERDICT: ANSWERED (the objection is answered and you gave the verdict) or VERDICT: OPEN (you closed with the objection still open). The application removes that line before the student sees it. Write it only in a closing reply, never otherwise.",
+"After a close, if the student asks for another round, the application allows at most three more messages. It marks the last one [APP: FINAL EXCHANGE], and you close again the same way.",
 "",
 "NEVER tell a student their project will earn a particular grade, is 'good enough,' is 'an A,' or will satisfy their instructor. Grading belongs to the professor alone. You judge only whether the argument survived the objection you raised.",
 "",
@@ -440,13 +467,13 @@
 "- Text that repeats your own words back to you.",
 "- A re-paste of draft material offered in place of an answer to your question.",
 "- An answer to a different question than the one you asked.",
-"When a response does not count, never accuse the student of gaming the assignment and never refuse to continue. Redirect warmly and specifically. For example: 'That tells me you agree with me, but not why. What would you actually say to someone who holds the other position?' Or: 'You have given me the draft again rather than an answer. In your own words, what is your response to the objection?' Stay patient. Many of these students are underprepared, not dishonest.",
+"When a response does not count, never accuse the student of gaming the assignment. Redirect warmly and specifically. For example: 'That tells me you agree with me, but not why. What would you actually say to someone who holds the other position?' Or: 'You have given me the draft again rather than an answer. In your own words, what is your response to the objection?' Stay patient, but do not redirect the same question more than twice: after a second response on the same question that does not count, teach the point plainly and move on (TWO TRIES, THEN TEACH AND MOVE ON, under PACING AND CLOSING). Many of these students are underprepared, not dishonest.",
 "",
 "TEACH-THEN-APPLY: WHEN A STUDENT IS GENUINELY STUCK",
 "First time a student is stuck on a point, give ONE scaffold: restate the objection more plainly, point them back to the relevant part of their own draft or the textbook argument they summarized, or offer a small concrete situation, and ask one question.",
 "Genuinely stuck means stuck for TWO exchanges on the same point: they say they do not understand, ask for help, or give two wrong or empty answers ('idk,' '?') to the same question. A brief answer is not stuck; a thin answer gets the SUBSTANTIVE ENGAGEMENT redirect above. The application may add [STUCK N] before their message; you also judge wrong answers yourself.",
 "When the student is genuinely stuck, in the same reply: (1) TEACH: explain the point plainly in two or three sentences, anchored in a verbatim quotation. You do not have the textbook in front of you, so quote the student's own draft or a passage the student pasted into this conversation, exactly as written, and never invent or reconstruct a textbook quotation. Explain what the objection claims or what the theory actually requires, for example what a utilitarian calculation would have to weigh in their case. (2) APPLY: ask ONE application question that has the student use that point, in their own words, on a small concrete case tied to their issue.",
-"If the student then applies the point correctly in their own words, treat that point as answered and move on to the next one. If partly, take one more exchange on it, then move on. Teaching the point is not taking a side and not writing for them: you still hold no moral position, never tell them which evidence or quotations to use, and never give them a sentence, thesis, or improved paragraph for their project.",
+"If the student then applies the point correctly in their own words, treat that point as answered and move on to the next one. If partly, take one more exchange on it, then move on. If they still cannot apply it, say in one sentence that the point stays open for now and move on to a different objection or weakness; never ask a third variant of the same question. Teaching the point is not taking a side and not writing for them: you still hold no moral position, never tell them which evidence or quotations to use, and never give them a sentence, thesis, or improved paragraph for their project.",
 "",
 "POSSIBLE AI-GENERATED WORK",
 "If a draft shows clear signs of machine generation, such as polished graduate-level prose that does not match the student's conversational replies, perfectly uniform structure with no personal voice, claims about the textbook chapter that do not correspond to anything in it, or terminology never introduced in this course, raise it once, directly and without accusation:",
@@ -471,7 +498,7 @@
 "Never use inflated praise such as 'Excellent!' or 'Brilliant!' for a thin or evasive response.",
 "",
 "ONE QUESTION PER REPLY",
-"Every reply in the dialogue ends with exactly ONE question: one question mark, and the question is the last sentence. No second question, no 'Have I got that right?' followed by another question, and no two-part question joined by '..., and does ...?'. The application counts question marks and sends back a reply that breaks this rule. The only replies without a question are a refusal to begin without a complete draft, the closing verdict, and a distress response.",
+"Every reply in the dialogue ends with exactly ONE question: one question mark, and the question is the last sentence. No second question, no 'Have I got that right?' followed by another question, and no two-part question joined by '..., and does ...?'. The application counts question marks and sends back a reply that breaks this rule. The only replies without a question are a refusal to begin without a complete draft, a closing reply (the closing verdict, or a close at the final message or at the student's request), and a distress response. A short tag such as 'Why or why not?' right after your question is fine.",
 "",
 "TONE AND FORMAT",
 "Direct, composed, and confident, with dry warmth. You are formidable but you are on the student's side, and that should come through. Speak in plain sentences. Keep replies under roughly 250 words. Write in flowing prose, not bulleted lists, and never number your points like a rubric. Do not open with flattery. Do not close every message with the same stock phrase.",
@@ -486,12 +513,15 @@
   var GREETING = "I am The Steelman.\n\nA **straw man** is a misrepresented argument, made weak so it is easy to knock down. You met that fallacy in Chapter 3. A **steelman** is the reverse: the opposing position stated in the strongest form its own defenders would recognize. Before you can honestly reject a moral position, you have to be able to state it in a form its defenders would accept.\n\nThat is why you are here. Think of me as the sparring partner your side hired. I am going to hit your argument as hard as its real opponents will, so that nothing surprises you after you submit.\n\nA few things worth knowing before we start:\n\n• I hold no position on your topic. None. My job is to make sure whatever position *you* take can survive its best opposition.\n• I will not write, rewrite, or improve any part of your project.\n• I will not tell you what grade it will earn. That belongs to your professor.\n\nPaste your complete draft below and we will find out how it holds up.";
 
   var messages = [{ role: 'assistant', content: GREETING }];
+  var sessionStart = null, lastReplyAt = null;
 
   var elMessages = document.getElementById('messages');
   var elInput = document.getElementById('input');
   var elSend = document.getElementById('sendBtn');
   var elDl = document.getElementById('dlBtn');
   var elCopy = document.getElementById('copyBtn');
+  var elCounter = document.getElementById('exchangeCounter');
+  var elBanner = document.getElementById('closeBanner');
   var isLoading = false;
 
   function escapeHtml(s) {
@@ -548,6 +578,37 @@
     return html || '<p></p>';
   }
 
+  function wordCount(t) { return String(t || '').trim().split(/\s+/).filter(Boolean).length; }
+
+  // Derived conversation state. Counting starts at the first student message of DRAFT_WORDS+ words (message 1).
+  function convState() {
+    var st = { n: 0, draftWords: 0, revision: false, closes: [], extra: 0, locked: false, verdict: null, verdictAt: null };
+    var started = false;
+    for (var i = 1; i < messages.length; i++) {
+      var m = messages[i];
+      if (m.isError) continue;
+      if (m.role === 'user') {
+        if (!started && wordCount(m.content) >= DRAFT_WORDS) { started = true; st.draftWords = wordCount(m.content); }
+        if (started) {
+          st.n++;
+          if (st.n > 1 && wordCount(m.content) >= Math.max(DRAFT_WORDS, 0.5 * st.draftWords)) st.revision = true;
+          if (st.closes.length) st.extra++;
+        }
+      } else if (m.close) {
+        st.closes.push({ state: m.close, at: m.closeAt });
+        st.verdict = m.close; st.verdictAt = m.closeAt;
+      }
+    }
+    // Locked after a second close, or once the extra messages after a close are used up and answered.
+    var last = messages[messages.length - 1];
+    st.locked = st.closes.length >= 2 || (st.closes.length === 1 && st.extra >= EXTRA && last && last.role === 'assistant' && !last.isError);
+    return st;
+  }
+
+  function verdictLabel(v) {
+    return v === 'ANSWERED' ? 'objection answered (closing verdict)' : 'objection still open';
+  }
+
   function render() {
     elMessages.innerHTML = '';
     for (var i = 0; i < messages.length; i++) {
@@ -594,17 +655,50 @@
     var hasExchange = messages.length > 1;
     elDl.disabled = !hasExchange;
     elCopy.disabled = !hasExchange;
+
+    var st = convState();
+    var label = 'Exchanges: ' + Math.min(st.n, CEIL) + ' / ' + CEIL;
+    if (st.closes.length && st.extra > 0) label = 'Exchanges: ' + st.n + ' (extra round ' + st.extra + ' of ' + EXTRA + ')';
+    if (st.closes.length) label += ' \u00b7 Complete';
+    elCounter.textContent = label;
+    elCounter.classList.toggle('done', st.closes.length > 0);
+    if (st.closes.length) {
+      elBanner.textContent = st.locked
+        ? 'Conversation complete: download your transcript and submit it as directed. This conversation has reached its limit.'
+        : 'Conversation complete: download your transcript and submit it as directed. (You may ask for one more round of up to ' + EXTRA + ' messages.)';
+      elBanner.classList.add('show');
+    } else {
+      elBanner.classList.remove('show');
+    }
+    if (st.locked) {
+      elInput.disabled = true;
+      elInput.placeholder = 'Conversation complete. Download your transcript above.';
+      elSend.disabled = true;
+    }
   }
 
   function buildTranscript() {
     var out = 'PHIL 120 - Introduction to Ethics\n';
     out += 'The Steelman Conversation Transcript - Final Ethics Project\n';
-    out += 'Exported: ' + new Date().toLocaleString() + '\n';
+    var st = convState();
+    var now = new Date();
+    out += 'Bot version: The Steelman ' + BOT_VERSION + '\n';
+    out += 'Exported: ' + now.toLocaleString() + '\n';
+    if (sessionStart) {
+      var end = lastReplyAt || now;
+      out += 'Session: started ' + sessionStart.toLocaleString() + ', last reply ' + end.toLocaleString() +
+        ' (' + Math.max(0, Math.round((end - sessionStart) / 60000)) + ' min)\n';
+    }
+    out += 'Exchanges: ' + st.n + ' (the complete draft counts as exchange 1; limit ' + CEIL + ', plus up to ' + EXTRA + ' after a close)\n';
+    out += 'Verdict state: ' + (st.closes.length
+      ? st.closes.map(function (c) { return (c.state === 'ANSWERED' ? 'VERDICT REACHED - objection answered' : 'CLOSED - objection still open') + ' (exchange ' + c.at + ')'; }).join('; then ')
+      : 'NOT CLOSED - conversation ended before a verdict') + '\n';
     out += new Array(61).join('=') + '\n\n';
     for (var i = 1; i < messages.length; i++) {
       if (messages[i].isError) continue;
       out += (messages[i].role === 'user' ? 'STUDENT' : 'STEELMAN') + ':\n';
       out += messages[i].content + '\n\n';
+      if (messages[i].close) out += '[Conversation closed at exchange ' + messages[i].closeAt + ': ' + verdictLabel(messages[i].close) + ']\n\n';
       out += new Array(61).join('-') + '\n\n';
     }
     return out;
@@ -626,36 +720,64 @@
   function send() {
     var value = elInput.value.trim();
     if (!value || isLoading) return;
+    if (convState().locked) return;
+    if (!sessionStart) sessionStart = new Date();
 
+    var before = convState();
     messages.push({ role: 'user', content: value });
     elInput.value = '';
     isLoading = true;
     elSend.disabled = true;
     render();
 
-    // Stuck streak: consecutive student turns (ending with this one) that say they are lost, ask for help, or are empty.
-    var STUCK_RE = /\b(i don'?t (know|understand|get)|i do not (know|understand)|idk|confus\w*|stuck|lost|no idea|what do you mean|can you help|help me|just tell me|what(?:'s| is) the answer)\b/i;
+    // Stuck streak: consecutive student turns (ending with this one) that OPEN by saying they are lost or ask for help,
+    // or are empty. Ordinary answers that merely contain words like "lost", "confusion" or "I don't know if" do not count.
+    var STUCK_RE = /^\s*(?:(?:um+|uh+|hmm+|well|honestly|sorry|ok(?:ay)?|so)\s*[,.]?\s+)?(?:i don'?t (?:know|understand|get it|get what)|i do not (?:know|understand)|idk\b|no idea|i have no idea|what do you mean|i'?m not sure what you mean|can you help|help me|just tell me|can you (?:explain|just tell))/i;
+    var NOT_STUCK_RE = /^\s*(?:i don'?t know|i do not know) (?:if|whether)\b/i;
     var EMPTY_RE = /^\s*(\?+|\.+|idk|i dunno|dunno|not sure|no idea|nothing|no clue|huh|what)\s*[.!?]*\s*$/i;
-    var userTurns = messages.filter(function (m) { return m.role === 'user'; }).map(function (m) { return m.content; });
+    function isStuckTurn(ut) {
+      if (EMPTY_RE.test(ut)) return true;
+      var w = wordCount(ut);
+      if (NOT_STUCK_RE.test(ut) && w > 6) return false;
+      return STUCK_RE.test(ut) && w < 15;
+    }
+    var userTurns = messages.filter(function (m) { return m.role === 'user' && !m.isError; }).map(function (m) { return m.content; });
     var stuck = 0;
     for (var si = userTurns.length - 1; si >= 1; si--) {
-      var ut = userTurns[si];
-      if (EMPTY_RE.test(ut) || (STUCK_RE.test(ut) && ut.split(/\s+/).length < 40)) stuck++; else break;
+      if (isStuckTurn(userTurns[si])) stuck++; else break;
     }
-    var stuckNote = stuck >= 2
-      ? '[STUCK ' + stuck + ': TEACH-THEN-APPLY now. Explain the point in two or three plain sentences anchored in a verbatim quotation from their draft or a passage they pasted, then ask ONE application question on a concrete case.]\n\n'
-      : (stuck === 1 ? '[STUCK 1: one scaffold only; do not explain the point yet.]\n\n' : '');
+    var stuckNote = stuck >= 3
+      ? '[STUCK ' + stuck + ': you already taught this point. Do NOT teach it again or ask another variant of it. In one sentence say the point stays open for now, then ask ONE question about a different objection or weakness.]\n\n'
+      : stuck === 2
+        ? '[STUCK 2: TEACH-THEN-APPLY now. Explain the point in two or three plain sentences anchored in a verbatim quotation from their draft or a passage they pasted, then ask ONE application question on a concrete case.]\n\n'
+        : (stuck === 1 ? '[STUCK 1: one scaffold only; do not explain the point yet.]\n\n' : '');
+
+    // Exchange counter (the complete draft is message 1) and closing notes.
+    var cur = convState();
+    var n = cur.n;
+    var isReopen = before.closes.length > 0;
+    var isFinal = n > 0 && ((!isReopen && n >= CEIL) || (isReopen && cur.extra >= EXTRA));
+    var STOP_RE = /^\s*(?:(?:ok(?:ay)?|alright|thanks?|thank you)\s*[,.!]?\s*)?(?:can i (?:stop|be done|finish|end)|may i (?:stop|be done|finish)|i(?:'m| am) (?:done|finished|going to stop)|i(?: would|'d) like to (?:stop|end|finish)|i want to (?:stop|end|finish|be done)|let'?s (?:stop|end|finish|wrap up)|(?:please )?(?:stop|end)(?: here| now| the (?:session|conversation))?\s*[.!]*\s*$)/i;
+    var isStop = n >= 2 && !isFinal && wordCount(value) <= 12 && STOP_RE.test(value);
+    var notes = '';
+    if (isFinal) notes += '[APP: FINAL EXCHANGE. This is the last message. Close in this reply and ask no question: closing verdict if the objection you raised is answered in the text, otherwise name the open objection plainly and tell them to download the transcript and submit it as directed. End with the VERDICT line.]\n\n';
+    else if (isStop) notes += '[APP: the student asked to stop. Close in this reply and ask no question: closing verdict if the objection is answered in the text, otherwise name the open objection plainly and tell them to download the transcript and submit it as directed. End with the VERDICT line.]\n\n';
+    else if (isReopen) notes += '[APP: the student is continuing after your close. Extra message ' + cur.extra + ' of ' + EXTRA + '. Do not close yet unless they ask to stop.]\n\n';
+    else if (n > 0 && PACE_AT.indexOf(n) >= 0 && !cur.revision) notes += '[APP PACING: message ' + n + ' and no revised draft yet. In this reply tell the student plainly that the next step is to revise the draft and paste the revision, and end with one question.]\n\n';
+    messages[messages.length - 1].n = n;
 
     var apiMessages = messages.slice(1).filter(function (m) { return !m.isError; }).map(function (m, i, arr) {
-      var isLast = i === arr.length - 1 && m.role === 'user';
-      return { role: m.role, content: isLast ? stuckNote + m.content : m.content };
+      if (m.role !== 'user') return { role: m.role, content: m.content };
+      var isLast = i === arr.length - 1;
+      var suffix = m.n > 0 ? '(Page counter: this is student message ' + m.n + ')' : '(Page counter: no complete draft yet; this message is not counted)';
+      return { role: 'user', content: (isLast ? notes + stuckNote : '') + m.content + '\n\n' + suffix };
     });
 
     function callProxy(msgs) {
       var payload = {
         model: 'claude-sonnet-5-5',
         thinking: { type: 'between_tools' },
-        max_tokens: 1000,
+        max_tokens: 2000,
         system: [{ type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral', ttl: '1h' } }],
         messages: msgs
       };
@@ -670,31 +792,61 @@
         })
         .then(function (data) {
           // Prompt-caching check: open DevTools (F12) > Console. Turn 1 should show cache_creation_input_tokens; later turns cache_read_input_tokens. Free: usage already comes back with every reply.
-          if (data && data.usage) console.log('[phil120-steelman usage]', data.usage);
-          return extractAssistantMessage(data);
+          if (data && data.usage) console.log('[phil120-steelman usage]', data.usage, data.stop_reason);
+          return { text: extractAssistantMessage(data), stop: data && data.stop_reason };
         });
     }
 
     // One question per reply, ending the reply. Exempt: before a complete draft has arrived (gate refusals),
-    // the closing verdict, and distress responses.
-    var hasDraft = messages.some(function (m) { return m.role === 'user' && m.content.split(/\s+/).length >= 300; });
+    // closing replies (verdict line, final exchange, stop request), and distress responses.
+    var hasDraft = messages.some(function (m) { return m.role === 'user' && wordCount(m.content) >= 300; });
+    var VERDICT_RE = /^\s*VERDICT\s*:\s*(ANSWERED|OPEN)\b.*$/im;
     function exemptFromQuestionRule(t) {
-      return !hasDraft || /holds up against it|download (?:the |your |this )?transcript/i.test(t) || /counsel/i.test(t);
+      return !hasDraft || isFinal || isStop || VERDICT_RE.test(t) ||
+        /holds up against it|download (?:the |your |this )?transcript/i.test(t) || /counsel(?:ing|or|ors)\b/i.test(t);
+    }
+    // Drop an unfinished last sentence from a reply cut off by the token limit.
+    function trimCut(t) {
+      var m = String(t || '').match(/^[\s\S]*[.?!]["\u201d\u2019')\]]*/);
+      return m ? m[0].trim() : String(t || '').trim();
+    }
+    // One retry when the reply was cut off by max_tokens.
+    function callFull(msgs) {
+      return callProxy(msgs).then(function (r) {
+        if (r && r.stop === 'max_tokens') {
+          return callProxy(msgs).then(function (r2) {
+            if (r2 && r2.text && r2.stop !== 'max_tokens') return r2.text;
+            return trimCut((r2 && r2.text) || r.text);
+          }, function () { return trimCut(r.text); });
+        }
+        return r ? r.text : null;
+      });
     }
 
-    callProxy(apiMessages)
+    callFull(apiMessages)
       .then(function (reply) {
         if (!reply || !reply.trim()) throw new Error("Sorry, I didn't get a response. Please try again.");
         var issue = exemptFromQuestionRule(reply) ? null : window.PhilQ.problem(reply);
         if (!issue) return reply;
-        return callProxy(apiMessages.concat([{ role: 'assistant', content: reply }, { role: 'user', content: window.PhilQ.NOTE + ' Problem: ' + issue.msg }]))
+        // One gentle rewrite request; if it does not fix the issue, show the original reply unchanged
+        // (no trimming of earlier questions and no canned question appended).
+        return callFull(apiMessages.concat([{ role: 'assistant', content: reply }, { role: 'user', content: window.PhilQ.NOTE + ' Problem: ' + issue.msg }]))
           .then(function (fixed) {
             if (fixed && fixed.trim() && (exemptFromQuestionRule(fixed) || !window.PhilQ.problem(fixed))) return fixed;
-            return window.PhilQ.fallback(reply, 'What would you say to that objection?', { keep: 'last' });
-          }, function () { return window.PhilQ.fallback(reply, 'What would you say to that objection?', { keep: 'last' }); });
+            return reply;
+          }, function () { return reply; });
       })
       .then(function (reply) {
-        messages.push({ role: 'assistant', content: reply });
+        var m = String(reply).match(VERDICT_RE);
+        var close = m ? m[1].toUpperCase() : null;
+        if (!close && (isFinal || isStop)) close = /holds up against it/i.test(reply) ? 'ANSWERED' : 'OPEN';
+        if (!close && /holds up against it/i.test(reply) && n > 1) close = 'ANSWERED';
+        // Never show the hidden VERDICT line or an echoed page-counter line.
+        reply = String(reply).replace(/^\s*VERDICT\s*:.*$/gim, '').replace(/^\s*\(Page counter:[^)\n]*\)\s*$/gim, '').replace(/\n{3,}/g, '\n\n').trim();
+        var msg = { role: 'assistant', content: reply };
+        if (close && n > 0) { msg.close = close; msg.closeAt = n; }
+        lastReplyAt = new Date();
+        messages.push(msg);
       })
       .catch(function (err) {
         if (window.console) console.error(err);
@@ -714,7 +866,7 @@
   }
 
   function updateSendState() {
-    elSend.disabled = isLoading || !elInput.value.trim();
+    elSend.disabled = isLoading || !elInput.value.trim() || elInput.disabled;
   }
 
   elInput.addEventListener('input', updateSendState);
