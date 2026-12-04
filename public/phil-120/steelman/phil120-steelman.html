@@ -268,7 +268,7 @@
 
 </div>
 
-<p class="footer">A steelman is the opposite of a straw man &middot; An educational tool for testing moral arguments &middot; v1.1 2026-12-04</p>
+<p class="footer">A steelman is the opposite of a straw man &middot; An educational tool for testing moral arguments &middot; v1.2 2026-12-04</p>
 
 <script>
     /* PHIL_QGUARD_START: shared one-question checker for PHIL 120 tutor bots (plain JS). */
@@ -317,7 +317,8 @@
         function problem(t) {
             const a = audit(t);
             if (a.asks === 0) return { code: 'no-question', msg: 'End your reply with exactly ONE question. This reply has none.' };
-            if (a.asks > 1 || a.compound) return { code: 'multi-question', msg: 'Ask exactly ONE question with ONE question mark. You asked ' + a.asks + (a.compound ? ' (including a two-part "..., and does/what ...?" question)' : '') + '. Keep only the most important one; no "Then tell me" second asks.' };
+            // Steelman v1.2: a two-part question joined under ONE question mark counts as one question (no rewrite).
+            if (a.asks > 1) return { code: 'multi-question', msg: 'Ask exactly ONE question with ONE question mark. You asked ' + a.asks + '. Keep only the most important one; no "Then tell me" second asks.' };
             if (!a.endsWithQuestion) return { code: 'not-last', msg: 'Your one question must be the LAST sentence of the reply (only the checkpoint or STATUS line may follow it).' };
             return null;
         }
@@ -385,7 +386,7 @@
   'use strict';
 
   var WORKER_URL = 'https://phil120tutor.val.run/';
-  var BOT_VERSION = 'v1.1 2026-12-04';
+  var BOT_VERSION = 'v1.2 2026-12-04';
   window.BOT_VERSION = BOT_VERSION;
   var CEIL = 12;          // hard ceiling; the complete draft is message 1
   var EXTRA = 3;          // messages allowed after a close (one reopen)
@@ -499,6 +500,7 @@
 "",
 "ONE QUESTION PER REPLY",
 "Every reply in the dialogue ends with exactly ONE question: one question mark, and the question is the last sentence. No second question, no 'Have I got that right?' followed by another question, and no two-part question joined by '..., and does ...?'. The application counts question marks and sends back a reply that breaks this rule. The only replies without a question are a refusal to begin without a complete draft, a closing reply (the closing verdict, or a close at the final message or at the student's request), and a distress response. A short tag such as 'Why or why not?' right after your question is fine.",
+"Do not write two-part follow-ups such as 'X, and what (or how, or why) ...?'. Ask one thing per message: fold the second part into a statement, or save it for your next message.",
 "",
 "TONE AND FORMAT",
 "Direct, composed, and confident, with dry warmth. You are formidable but you are on the student's side, and that should come through. Speak in plain sentences. Keep replies under roughly 250 words. Write in flowing prose, not bulleted lists, and never number your points like a rubric. Do not open with flattery. Do not close every message with the same stock phrase.",
@@ -669,6 +671,9 @@
       elBanner.classList.add('show');
     } else {
       elBanner.classList.remove('show');
+    }
+    if (st.closes.length && !st.locked) {
+      elInput.placeholder = 'Download your transcript above, or ask for one more round (up to ' + EXTRA + ' messages)...';
     }
     if (st.locked) {
       elInput.disabled = true;
