@@ -14,7 +14,7 @@
 4. why it matters, naming the reading-guide question it builds toward;
 5. one "Check yourself" question. Keep both the "Check yourself" line in the notes **and** the Your Turn slides.
 
-The title slide's note explains how to use the deck (S for notes, arrow keys, Esc for overview, which questions it covers, and the essay link). Nothing addressed to the instructor goes in the notes.
+The title slide's note explains how to use the deck (Open Study Buddy, or press N, for the notes; arrow keys; Esc for overview; which questions it covers; and the essay link). Nothing addressed to the instructor goes in the notes. Presenter notes are not used in this series. These decks are for online students' independent study, and the notes are Study Buddy only.
 
 **4. Background essays (professor material).** Instructor content (historiography, teaching cautions, sources and debates, mined from the old notes) goes in one essay per lecture: `public/hist-270/background_essays/essays/chNN/chN-lM-<slug>.html`, in a zero-padded chapter folder (for example `ch05/ch5-l2-early-tang-power.html`). The essays follow the HIST 101 layout:
 - topbar with back and print buttons, a progress bar, a table of contents, a `readmeta` line and a `prose` body;
