@@ -1,5 +1,5 @@
 # HIST 270 Online Deck House Standard (FA26)
-**Template:** the Ch12 decks for notes, Your Turn activities and how-to-use slides. Ch05 lec1 for the narrative style, the title-hero and the Pierian Spring section. **Scope:** Ch01, 02, 03, 04, 05, 08, 12 (not Ch14; Ch16–27 are Steven's). **Check:** `python3 _tools/lint_hist270.py [deck…]` must pass with 0 errors before Steven reviews a deck.
+**Template:** the Ch12 decks for notes, Reading Guide checkpoints (Your Turn slides) and how-to-use slides. Ch05 lec1 for the narrative style, the title-hero and the Pierian Spring section. **Scope:** Ch01, 02, 03, 04, 05, 08, 12 (not Ch14; Ch16–27 are Steven's). **Check:** `python3 _tools/lint_hist270.py [deck…]` must pass with 0 errors before Steven reviews a deck.
 
 **1. Files and archiving.** Build each new deck as a new file next to the old one: `chapter-NN/HIST270_chNN_lecN_<slug>_revised_FA26.html`. Never edit the old deck. Move the old deck to `chapter-NN/archive/` only after Steven approves the new one. Every old deck is archived in the end. Skip `_pre-*` files and `archive/`.
 
@@ -15,6 +15,8 @@
 5. one "Check yourself" question. Keep both the "Check yourself" line in the notes **and** the Your Turn slides.
 
 The title slide's note explains how to use the deck (Open Study Buddy, or press N, for the notes; arrow keys; Esc for overview; which questions it covers; and the essay link). Nothing addressed to the instructor goes in the notes. Presenter notes are not used in this series. These decks are for online students' independent study, and the notes are Study Buddy only.
+
+**3a. No activity slides (Steven, 2026-12-07).** Revised HIST 270 online decks are for independent study, so they get **no historical-thinking activity slides** and **no appendix answer slides for activities**. The Check Yourself quizzes (the self-check slides at the end of each segment) and the Reading Guide checkpoints take their place. When an older deck has activity slides, remove them, retire their slide letters (list them in `retired` in `ids.json`, never reuse them), and fix any notes that refer to them.
 
 **4. Background essays (professor material).** Instructor content (historiography, teaching cautions, sources and debates, mined from the old notes) goes in one essay per lecture: `public/hist-270/background_essays/essays/chNN/chN-lM-<slug>.html`, in a zero-padded chapter folder (for example `ch05/ch5-l2-early-tang-power.html`). The essays follow the HIST 101 layout:
 - topbar with back and print buttons, a progress bar, a table of contents, a `readmeta` line and a `prose` body;
