@@ -3577,3 +3577,108 @@ None. All nine manifest items now have selected images and documented reuse term
 - **Attribution:** AI-generated interpretations in the Chapter 5 Tang tomb-mural style; not historical sources.
 - **Notes:** The sixteen FA26 scenes (`HIST270_ch05_lec3_01` to `19 ... _revFA26`) were converted from PNG to WebP at quality 80 with no change to the pictures; the PNGs stay for the live deck. Four new images were approved by Steven and generated on 2026-12-05 (Tang tomb-mural style, 1280 × 720, WebP q80): `HIST270_ch05_lec3_D_tangmural_v1_20261205.webp` (slide D, Chang'an at dawn, ward gates opening, drummers on a gate tower), `HIST270_ch05_lec3_J_tangmural_v1_20261205.webp` (slide J, envoys from Korea, Japan, Tibet, and Central Asia with gifts in a palace courtyard), `HIST270_ch05_lec3_AC_tangmural_v1_20261205.webp` (slide AC, canal barges supplying Luoyang beside a mountain-ringed, soldier-filled Chang'an), and `HIST270_ch05_lec3_AG_tangmural_v1_20261205.webp` (slide AG, Tang Guangzhou seaport with foreign ships). Each was generated with a Qianling tomb-mural photograph (Princess Yongtai, c. 706) as a style reference; they are AI interpretations, not historical sources. The portrait FA26 scenes are now shown whole (portrait layout) instead of cropped to 16:9.
 - **Added 2026-12-06 (t713u), approved 2026-12-07:** `HIST270_ch05_lec3_AK_nine_ranks_aristocrats_v1_20261206.webp` (slide AK, also reused as the "before" picture on slide AL; Tang tomb-mural style, 864 × 1152 portrait, WebP q88): aristocrats in a pillared hall, a kneeling youth presenting a family record, and an official holding a scroll of colored bands that stands for the Nine Ranks; no writing in the image. It is an AI interpretation of the Northern and Southern Dynasties elite in the Tang tomb-mural style, not a historical source.
+
+## `chapter-05/images/religion-culture/HIST270_ch05_lec4_mogao_cave217_western_paradise_c710.webp`
+
+- **Requested filename:** `HIST270_ch05_lec4_mogao_cave217_western_paradise_c710.webp`
+- **Deck / slide:** HIST 270 Ch05 Lec4, slide E (`seg-1`, segment 1 opener, full-bleed)
+- **Source website:** https://commons.wikimedia.org/wiki/File:Dunhuang217.jpg
+- **Image/object title:** Amitayus Pure Land tableau, north wall, Mogao Cave 217, Dunhuang
+- **Creator/artist:** Unknown painter
+- **Date/period:** c. 707 to 710 (High Tang)
+- **License/status:** Public domain (PD-Art, PD-old)
+- **Attribution:** Wall painting, Mogao Cave 217, Dunhuang, public domain, via Wikimedia Commons
+- **Notes:** Cropped to 16:9 around the central Buddha (3000 × 2298 source), left side darkened for the headline, WebP q72, 1800 × 1013. Replaces the repeated AI monastery image (02) on this slide; slide C keeps image 02.
+
+## `chapter-05/images/religion-culture/HIST270_ch05_lec4_wutai_map_mogao_cave61.webp`
+
+- **Requested filename:** `HIST270_ch05_lec4_wutai_map_mogao_cave61.webp`
+- **Deck / slide:** HIST 270 Ch05 Lec4, slide AF (`ps-ennin`, Pierian Spring)
+- **Source website:** https://commons.wikimedia.org/wiki/File:Mogao_Cave_61,_painting_of_Mount_Wutai_monasteries.jpg
+- **Image/object title:** Painting of the Mount Wutai monasteries, Mogao Cave 61, Dunhuang
+- **Creator/artist:** Chinese artists of the 10th century
+- **Date/period:** c. 950 (Five Dynasties; shows Tang monastic architecture)
+- **License/status:** Public domain
+- **Attribution:** Wall painting, Mogao Cave 61, Dunhuang, public domain, via Wikimedia Commons
+- **Notes:** Cropped to a 3:4 portrait window of the 1579 × 1024 source, WebP q75. Painted about a century after Ennin; the caption says so. Replaces the reused AI Wutai pilgrims image (04).
+
+## `chapter-05/images/religion-culture/HIST270_ch05_lec4_bodhidharma_song_cleveland.webp`
+
+- **Requested filename:** `HIST270_ch05_lec4_bodhidharma_song_cleveland.webp`
+- **Deck / slide:** HIST 270 Ch05 Lec4, slide AH (`ps-chan`, Pierian Spring)
+- **Source website:** https://commons.wikimedia.org/wiki/File:China,_Song_dynasty_-_Bodhidharma_Meditating_Facing_a_Cliff_-_1972.41_-_Cleveland_Museum_of_Art.tif
+- **Image/object title:** Bodhidharma Meditating Facing a Cliff (with his disciple Huike), hanging scroll, accession 1972.41
+- **Creator/artist:** Anonymous, Song dynasty
+- **Date/period:** about 1275
+- **License/status:** CC0 (Cleveland Museum of Art Open Access)
+- **Attribution:** Cleveland Museum of Art, CC0, via Wikimedia Commons
+- **Notes:** Cropped to the lower 2:3 of the tall scroll (cliff, Bodhidharma, and Huike), WebP q85, 1920 × 2880. Made centuries after the Tang; the caption and notes say so. Replaces the reused AI Chan teaching image (05).
+
+## `chapter-05/images/religion-culture/HIST270_ch05_lec4_li_bai_strolling_liang_kai.webp`
+
+- **Requested filename:** `HIST270_ch05_lec4_li_bai_strolling_liang_kai.webp`
+- **Deck / slide:** HIST 270 Ch05 Lec4, slide AI (`ps-poetry`, Pierian Spring)
+- **Source website:** https://commons.wikimedia.org/wiki/File:Li_Bai_in_stroll.jpg
+- **Image/object title:** Li Bai Strolling (Li Bai chanting a poem)
+- **Creator/artist:** Liang Kai
+- **Date/period:** 13th century (Southern Song)
+- **License/status:** Public domain (PD-Art, PD-old-100-expired); Tokyo National Museum holding
+- **Attribution:** Liang Kai, Tokyo National Museum, public domain, via Wikimedia Commons (https://emuseum.nich.go.jp/detail/100834/000/000)
+- **Notes:** Cropped to the head and robe (about 3:5 portrait) from a 3055 × 7808 scan, WebP q85, 1400 × 2258. Painted about five hundred years after the poet; the notes say so. Replaces the reused AI banquet image (12).
+
+## `chapter-05/images/religion-culture/HIST270_ch05_lec4_diamond_sutra_868_frontispiece.webp`
+
+- **Requested filename:** `HIST270_ch05_lec4_diamond_sutra_868_frontispiece.webp`
+- **Deck / slide:** HIST 270 Ch05 Lec4, slide D (`recap-ch04`)
+- **Source website:** https://commons.wikimedia.org/wiki/File:Diamond_Sutra_of_868_AD_-_The_Diamond_Sutra_(868),_frontispiece_and_text_-_BL_Or._8210-P.2_(cropped).jpg
+- **Image/object title:** Diamond Sutra of 868, frontispiece (BL Or. 8210/P.2)
+- **Creator/artist:** Unknown printer, Dunhuang
+- **Date/period:** 11 May 868
+- **License/status:** CC0 / public domain (British Library)
+- **Attribution:** British Library, Or. 8210/P.2, public domain, via Wikimedia Commons
+- **Notes:** WebP q80.
+
+## `chapter-05/images/religion-culture/HIST270_ch05_lec4_wu_zhao_qing_album_portrait.webp`
+
+- **Requested filename:** `HIST270_ch05_lec4_wu_zhao_qing_album_portrait.webp`
+- **Deck / slide:** HIST 270 Ch05 Lec4, slide K (`wu-rise`)
+- **Source website:** https://commons.wikimedia.org/wiki/File:%E5%89%87%E5%A4%A9%E5%A4%A7%E8%81%96%E7%9A%87%E5%B8%9D%E5%83%8F%E5%9C%96.jpg
+- **Image/object title:** Portrait of Empress Wu (Zetian dasheng huangdi xiang tu), from a later album of imperial portraits
+- **Creator/artist:** Unknown artist
+- **Date/period:** Qing dynasty (about a thousand years after her death)
+- **License/status:** Public domain
+- **Attribution:** Later album portrait, public domain, via Wikimedia Commons
+- **Notes:** 1080 × 1212 source, WebP q80. No portrait made in Wu's lifetime survives; the caption says so.
+
+## `chapter-05/images/religion-culture/HIST270_ch05_lec4_han_gan_night_shining_white.webp`
+
+- **Requested filename:** `HIST270_ch05_lec4_han_gan_night_shining_white.webp`
+- **Deck / slide:** HIST 270 Ch05 Lec4, slide V (`court-arts`, popup `pop-han-gan`)
+- **Source website:** https://commons.wikimedia.org/wiki/File:%E5%94%90_%E9%9F%93%E5%B9%B9_%E7%85%A7%E5%A4%9C%E7%99%BD%E5%9C%96_%E5%8D%B7-Night-Shining_White_MET_DP153679.jpg
+- **Image/object title:** Night-Shining White (Zhaoyebai tu), handscroll, Metropolitan Museum of Art
+- **Creator/artist:** Han Gan (attributed)
+- **Date/period:** about 750 (Tang)
+- **License/status:** CC0 (Metropolitan Museum of Art Open Access)
+- **Attribution:** Metropolitan Museum of Art, CC0, via Wikimedia Commons
+- **Notes:** Cropped to the horse and post (x 0.13 to 0.52 of the width) from a 4000 × 2009 source, WebP q80. Shown in a popup; the AI court image stays on the slide face.
+
+## `chapter-05/images/religion-culture/HIST270_ch05_lec4_longmen_vairocana_photo.webp`
+
+- **Requested filename:** `HIST270_ch05_lec4_longmen_vairocana_photo.webp`
+- **Deck / slide:** HIST 270 Ch05 Lec4, slide AG (`ps-longmen`, Pierian Spring)
+- **Source website:** https://commons.wikimedia.org/wiki/File:Ancient_Buddhist_Grottoes_at_Longmen-_Fengxian_Temple_Grand_Buddha_Niche_with_Colossal_Statue_of_Vairocana_Buddha.jpg
+- **Image/object title:** Vairocana Buddha, Fengxian Temple niche, Longmen Grottoes, near Luoyang (finished 675)
+- **Creator/artist:** Photo by Gary Todd
+- **Date/period:** 2011-06-11
+- **License/status:** CC0 1.0
+- **Attribution:** Photo by Gary Todd, CC0, via Wikimedia Commons
+- **Notes:** Cropped to a portrait of the statue, WebP q80. A second Longmen photograph (`HIST270_ch05_lec4_longmen_vairocana_niche_photo.webp`) is in the working folder but is not used on any slide and is not committed.
+
+## `chapter-05/images/religion-culture/` (Ch05 Lec4 AI images, FA26)
+
+- **Deck / slide:** HIST 270 Ch05 Lec4 (slides A, C, F, G, H, J, L, O, P, T, V, W, Y, AA, AD, AJ)
+- **Source website:** Made for this deck (not historical paintings or photographs)
+- **Creator/artist:** AI-generated illustrations made for HIST 270 Study Buddy decks
+- **License/status:** Original teaching graphics for this course
+- **Attribution:** AI-generated interpretations in the Chapter 5 Tang tomb-mural style; not historical sources.
+- **Notes:** The fifteen FA26 scenes (`HIST270_ch05_lec4_01` to `15 ... _revFA26`, 1024 × 1536) were converted from PNG to WebP at quality 80 with no change to the pictures; the PNGs stay in the folder for the archived deck. On 2026-12-07 every repeated picture was replaced so that no image appears twice: images 04, 05, 12, and 14, which had been reused in the Pierian Spring, now appear once each (slides H, F, W, and Y), and image 02 now appears only on slide C. One new AI image was generated on 2026-12-07 with the old image 14 as a style reference: `HIST270_ch05_lec4_ps_845_bronze_furnace_v1_20261207.webp` (slide AJ, Tang tomb-mural style, 864 × 1152 portrait, WebP q82): clerks count coin and grain in a monastery courtyard while soldiers carry a bronze Buddha toward a furnace and monks look on; no writing in the image. It is an AI interpretation, not a historical source. Slide M reuses `chapter-05/images/changan-elite/HIST270_ch05_lec3_17_examination_compound_revFA26.webp` from Lecture 3.
