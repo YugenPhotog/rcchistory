@@ -7,21 +7,18 @@
   <title>Spring 2027 Teaching Schedule | Professor Steven Austin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@500;600;700&amp;family=Lora:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&amp;family=Crimson+Pro:wght@600&amp;family=Kalam:wght@400;700&amp;display=swap" rel="stylesheet">
   <style>
     :root {
       color-scheme: light;
       --charcoal: #1a1a1a;
-      --charcoal-mid: #242424;
       --gold: #d4af37;
       --gold-dim: #a88c28;
-      --teal: #145e58;
-      --teal-bar: #1b4f4a;
-      --cream: #f7f4ee;
-      --paper: #fffefb;
-      --line: #d4cbba;
-      --line-soft: #e4dcce;
-      --ink: #1a1a1a;
+      --wall: #d0ac7c;
+      --chalk: #f7f4ea;
+      --chalk-dim: #f3e6b0;
+      --slate: #141618;
+      --line: rgba(247, 244, 234, 0.55);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -30,11 +27,11 @@
 
     body {
       margin: 0;
-      background: var(--charcoal);
-      color: var(--ink);
-      font-family: Lora, Georgia, "Iowan Old Style", serif;
-      font-size: 1.0625rem;
-      line-height: 1.55;
+      background: var(--wall);
+      color: var(--chalk);
+      font-family: Kalam, "Segoe Print", "Bradley Hand", cursive;
+      font-size: 1.125rem;
+      line-height: 1.45;
     }
 
     .skip-link {
@@ -42,17 +39,13 @@
       left: 0.75rem;
       top: -4rem;
       z-index: 20;
-      background: var(--cream);
-      color: var(--ink);
+      background: var(--chalk);
+      color: var(--charcoal);
       padding: 0.55rem 0.85rem;
       font-weight: 700;
     }
 
-    .skip-link:focus {
-      top: 0.75rem;
-      outline: 3px solid var(--gold);
-      outline-offset: 2px;
-    }
+    .skip-link:focus { top: 0.75rem; }
 
     .visually-hidden {
       position: absolute;
@@ -66,8 +59,8 @@
       border: 0;
     }
 
-    a { color: var(--teal); text-underline-offset: 0.15em; }
-    a:hover { color: #0e4540; }
+    a { color: var(--chalk); text-underline-offset: 0.15em; }
+    a:hover { color: #fff; }
     a:focus-visible, button:focus-visible {
       outline: 3px solid var(--gold);
       outline-offset: 3px;
@@ -120,12 +113,79 @@
       font-weight: 700;
     }
 
-    .sheet {
-      max-width: 62rem;
-      margin: 1.25rem auto 2rem;
-      background: var(--cream);
-      padding: 1.75rem 1.5rem 1.5rem;
-      border-top: 6px solid var(--gold);
+    .scene {
+      display: flex;
+      align-items: flex-end;
+      max-width: 76rem;
+      margin: 0 auto;
+      padding: 0.85rem 0.85rem 1.25rem 0.35rem;
+    }
+
+    .professor {
+      flex: 0 0 34%;
+      width: 34%;
+      height: auto;
+      margin: 0 -5.5% -0.35rem 0;
+      position: relative;
+      z-index: 2;
+      align-self: flex-end;
+    }
+
+    .board-wrap {
+      container-type: inline-size;
+      flex: 1 1 auto;
+      min-width: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .board { color: var(--chalk); }
+
+    .frame-top,
+    .frame-bottom {
+      width: 100%;
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+    }
+
+    .frame-top {
+      aspect-ratio: 1002 / 108;
+      background-image: url("calendar/frame-top.webp");
+      position: relative;
+      z-index: 1;
+    }
+
+    .frame-bottom {
+      aspect-ratio: 1002 / 152;
+      background-image: url("calendar/frame-bottom.webp");
+      margin-top: -10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .frame-mid {
+      display: flex;
+      align-items: stretch;
+      margin-top: -12px;
+      background: var(--slate);
+    }
+
+    .rail {
+      flex: 0 0 8.2%;
+      background: url("calendar/frame-rail.webp") center / 100% 100% no-repeat;
+    }
+
+    .rail-left { transform: scaleX(-1); }
+
+    .slate {
+      flex: 1 1 auto;
+      min-width: 0;
+      background-color: var(--slate);
+      background-image: url("calendar/slate.webp");
+      background-repeat: repeat;
+      background-size: 220px 220px;
+      padding: 0.15rem 0.7rem 0.45rem;
+      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
     }
 
     .page-head {
@@ -133,256 +193,248 @@
       flex-wrap: wrap;
       align-items: flex-end;
       justify-content: space-between;
-      gap: 1rem 1.5rem;
-      padding-bottom: 1rem;
-      border-bottom: 2px solid var(--charcoal);
+      gap: 0.75rem 1.25rem;
+      margin-bottom: 0.35rem;
     }
 
     .eyebrow {
-      margin: 0 0 0.35rem;
-      color: var(--teal);
-      font-size: 0.78rem;
+      margin: 0 0 0.1rem;
+      color: var(--chalk-dim);
+      font-family: Kalam, cursive;
+      font-size: 1rem;
       font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
     h1, h2, h3, .clock, .date {
-      font-family: "Crimson Pro", Georgia, "Palatino Linotype", Palatino, serif;
-      font-weight: 600;
-      color: var(--ink);
+      font-family: Caveat, Kalam, cursive;
+      font-weight: 700;
+      color: var(--chalk);
+      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
     }
 
     h1 {
       margin: 0;
-      font-size: clamp(2.05rem, 5vw, 3.15rem);
-      line-height: 1.05;
-      letter-spacing: -0.03em;
+      font-size: clamp(2.15rem, 5vw, 3.35rem);
+      line-height: 0.95;
     }
 
-    .byline { margin: 0.45rem 0 0; }
+    .byline { margin: 0.15rem 0 0; font-size: 1.2rem; }
 
     .print-btn {
-      background: var(--charcoal);
-      color: #f5f1e8;
-      border: 2px solid var(--gold-dim);
+      background: transparent;
+      color: var(--chalk);
+      border: 2px solid var(--chalk);
       border-radius: 4px;
-      font: 600 1rem/1.3 Lora, Georgia, serif;
-      padding: 0.6rem 1rem;
+      font: 700 1.15rem/1.2 Kalam, cursive;
+      padding: 0.4rem 0.75rem;
       cursor: pointer;
+      text-shadow: none;
     }
 
-    .print-btn:hover { background: var(--charcoal-mid); }
+    .print-btn:hover { background: rgba(247, 244, 234, 0.12); }
 
     .onpage ul {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.45rem 1.25rem;
+      gap: 0.35rem 1.1rem;
       list-style: none;
-      margin: 1.1rem 0 0;
+      margin: 0.35rem 0 0.2rem;
       padding: 0;
     }
 
     h2 {
-      margin: 2.35rem 0 0.45rem;
-      font-size: clamp(1.6rem, 3vw, 2.05rem);
-      line-height: 1.15;
-      letter-spacing: -0.02em;
+      margin: 1.35rem 0 0.25rem;
+      font-size: clamp(1.85rem, 3.5vw, 2.45rem);
+      line-height: 1;
+      border-bottom: 2px solid var(--line);
+      padding-bottom: 0.1rem;
     }
 
-    #meetings h2 { margin-top: 1.6rem; }
-
-    .intro, .note { max-width: 42rem; margin: 0.35rem 0 0; }
+    .intro, .note { margin: 0.35rem 0 0; max-width: 46rem; }
 
     .note {
-      margin-top: 0.9rem;
-      padding: 0.15rem 0 0.15rem 0.85rem;
-      border-left: 3px solid var(--teal-bar);
+      margin-top: 0.75rem;
+      padding-left: 0.7rem;
+      border-left: 3px solid var(--chalk-dim);
     }
 
     section { scroll-margin-top: 4.5rem; }
 
     .cards {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr));
-      gap: 0.9rem;
-      margin-top: 0.9rem;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+      gap: 0.75rem;
+      margin-top: 0.7rem;
       align-items: stretch;
     }
 
     .cards.pair {
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
     }
 
     .course-card {
-      background: var(--paper);
-      border: 1px solid var(--line);
-      border-top: 4px solid var(--teal-bar);
+      border: 2px solid var(--line);
+      padding: 0.55rem 0.7rem 0.35rem;
       height: 100%;
-      display: flex;
-      flex-direction: column;
+      background: rgba(0, 0, 0, 0.18);
     }
 
     .course-card h3 {
-      margin: 0;
-      padding: 0.9rem 1rem 0.75rem;
-      border-bottom: 1px solid var(--line-soft);
-      font-size: 1.55rem;
-      line-height: 1.15;
-      letter-spacing: -0.02em;
+      margin: 0 0 0.35rem;
+      font-size: 1.7rem;
+      line-height: 1.05;
     }
 
     .course-card .code { position: relative; display: block; }
 
     .course-card .name {
       display: block;
-      margin-top: 0.28rem;
-      font-family: Lora, Georgia, serif;
+      margin-top: 0.1rem;
+      font-family: Kalam, cursive;
       font-size: 1.05rem;
       font-weight: 400;
-      line-height: 1.35;
+      line-height: 1.3;
     }
 
-    .course-card table {
-      width: 100%;
-      border-collapse: collapse;
-      flex: 1;
-    }
+    .course-card table { width: 100%; border-collapse: collapse; }
 
     .course-card th,
     .course-card td {
-      padding: 0.62rem 1rem;
+      padding: 0.28rem 0.35rem 0.28rem 0;
       text-align: left;
       vertical-align: baseline;
-      border-bottom: 1px solid var(--line-soft);
+      border-bottom: 1px solid rgba(247, 244, 234, 0.28);
     }
 
     .course-card tr:last-child th,
     .course-card tr:last-child td { border-bottom: 0; }
 
     .course-card th {
-      width: 1%;
-      white-space: nowrap;
       font-weight: 700;
-      color: var(--teal);
-      padding-right: 1rem;
+      color: var(--chalk-dim);
+      padding-right: 0.75rem;
+      white-space: nowrap;
     }
 
     .clock {
       display: block;
-      margin: 0 0 0.4rem;
-      font-size: clamp(1.7rem, 4vw, 2.15rem);
-      line-height: 1;
+      margin: 0 0 0.15rem;
+      font-size: clamp(1.85rem, 4vw, 2.45rem);
+      line-height: 0.9;
       white-space: nowrap;
-      font-variant-numeric: lining-nums tabular-nums;
-      letter-spacing: -0.03em;
     }
 
     .clock .zone {
-      font-family: Lora, Georgia, serif;
-      font-size: 0.95rem;
+      font-family: Kalam, cursive;
+      font-size: 1rem;
       font-weight: 700;
-      letter-spacing: 0;
-      color: var(--teal);
-      margin-left: 0.45rem;
+      margin-left: 0.35rem;
+      color: var(--chalk-dim);
     }
 
     .dates {
       width: 100%;
-      margin-top: 0.9rem;
+      margin-top: 0.7rem;
       border-collapse: collapse;
-      background: var(--paper);
-      border: 1px solid var(--line);
       table-layout: fixed;
     }
 
     .dates caption {
       caption-side: top;
       text-align: left;
-      padding: 0 0 0.7rem;
-      color: var(--ink);
-      font-weight: 400;
+      padding: 0 0 0.55rem;
+      color: var(--chalk);
     }
 
     .dates th,
     .dates td {
-      padding: 0.7rem 0.8rem;
+      padding: 0.45rem 0.45rem;
       text-align: left;
       vertical-align: top;
-      border-bottom: 1px solid var(--line-soft);
+      border-bottom: 1px solid rgba(247, 244, 234, 0.35);
     }
 
     .dates thead th {
-      background: var(--charcoal);
-      color: #f5f1e8;
+      color: var(--chalk-dim);
       font-weight: 700;
-      border-bottom: 0;
+      border-bottom: 2px solid var(--chalk);
     }
 
     .dates tbody th { width: 38%; font-weight: 400; }
 
-    .dates tbody tr:last-child th,
-    .dates tbody tr:last-child td { border-bottom: 0; }
-
     .date {
       display: block;
-      font-size: 1.28rem;
-      line-height: 1.15;
-      font-variant-numeric: lining-nums tabular-nums;
+      font-size: 1.55rem;
+      line-height: 1;
     }
 
-    .dow { display: block; margin-top: 0.18rem; }
+    .dow { display: block; margin-top: 0.12rem; }
 
     .page-footer {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      gap: 0.75rem 1.5rem;
-      margin-top: 2rem;
-      padding-top: 0.85rem;
-      border-top: 2px solid var(--charcoal);
-      font-size: 0.98rem;
+      gap: 0.6rem 1.25rem;
+      margin-top: 1.1rem;
+      padding-top: 0.55rem;
+      border-top: 2px solid var(--line);
+      font-size: 1.02rem;
     }
 
     .page-footer p { margin: 0; }
 
     @media (hover: hover) {
       .dates tbody tr:hover th,
-      .dates tbody tr:hover td { background: #efe8dc; }
+      .dates tbody tr:hover td,
+      .course-card tr:hover th,
+      .course-card tr:hover td {
+        background: rgba(247, 244, 234, 0.06);
+      }
     }
 
-    @media screen and (max-width: 720px) {
-      .sheet { margin: 0; padding: 1.25rem 1rem 1.35rem; }
+    @media screen and (max-width: 860px) {
+      .scene {
+        flex-direction: column;
+        align-items: center;
+        padding: 0.6rem 0.45rem 1rem;
+      }
+
+      .professor {
+        flex: none;
+        width: min(230px, 62vw);
+        margin: 0 0 0.15rem;
+      }
+
+      .board-wrap { width: 100%; }
+
+      .course-card th { white-space: normal; }
+      .clock { white-space: normal; }
     }
 
     @media screen and (max-width: 520px) {
       .print-btn { width: 100%; }
       .topbar { position: static; }
+      .slate { padding: 0.1rem 0.4rem 0.35rem; }
     }
 
-    @page { size: letter portrait; margin: 0.6in; }
+    @page { size: letter portrait; margin: 0.55in; }
 
     @media print {
       body { background: white; font-size: 11pt; }
       .topbar, .skip-link, .print-btn, .onpage { display: none !important; }
-      .sheet {
-        margin: 0;
-        max-width: none;
-        padding: 0;
-        border-top-width: 4px;
-        background: white;
+      .scene { display: block; max-width: none; padding: 0; background: white; }
+      .professor { width: 1.7in; margin: 0 0 0.15in; }
+      .board, .course-card, .dates thead th {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
       }
-      .course-card, .dates { break-inside: avoid; background: white; }
-      .cards, .cards.pair { grid-template-columns: 1fr 1fr; gap: 8pt; }
-      a { color: inherit; }
+      .course-card, .dates tr { break-inside: avoid; }
+      .cards, .cards.pair { grid-template-columns: 1fr 1fr; }
       a[href^="http"]::after {
         content: " (" attr(href) ")";
         font-size: 0.85em;
         word-break: break-all;
-      }
-      .dates thead th, .course-card, .sheet {
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
       }
     }
   </style>
@@ -403,267 +455,283 @@
     </nav>
   </header>
 
-  <main id="main-content" class="sheet">
-    <div class="page-head">
-      <div>
-        <p class="eyebrow">Richland Community College</p>
-        <h1>Spring 2027 teaching schedule</h1>
-        <p class="byline"><strong>Steven Austin</strong> · History and Philosophy</p>
+  <main id="main-content">
+    <div class="scene">
+      <img class="professor" src="calendar/professor.webp" width="690" height="844" alt="Illustrated Professor Austin in a tweed jacket and bow tie, standing beside the chalkboard.">
+
+      <div class="board-wrap">
+        <div class="board">
+          <div class="frame-top"></div>
+          <div class="frame-mid">
+            <div class="rail rail-left" aria-hidden="true"></div>
+            <div class="slate">
+          <div class="page-head">
+            <div>
+              <p class="eyebrow">Richland Community College</p>
+              <h1>Spring 2027 teaching schedule</h1>
+              <p class="byline"><strong>Steven Austin</strong> · History and Philosophy</p>
+            </div>
+            <button type="button" class="print-btn" id="print-schedule">Print schedule</button>
+          </div>
+
+          <nav class="onpage" aria-label="On this page">
+            <ul>
+              <li><a href="#meetings">Monday, Wednesday, and Friday</a></li>
+              <li><a href="#v1">V1 sections</a></li>
+              <li><a href="#dates">Spring term dates</a></li>
+            </ul>
+          </nav>
+
+          <section id="meetings">
+            <h2>Monday, Wednesday, and Friday</h2>
+            <p class="intro">Regular meetings run January 20 through May 10. All times are Central. Term dates list Tuesday, January 19, as the day spring classes begin.</p>
+            <div class="cards pair">
+              <article class="course-card">
+                <h3 id="hist-102-y1">
+                  <span class="clock">9:00–9:50 AM <span class="zone">Central</span></span>
+                  <span class="code">HIST 102 <span class="visually-hidden">section </span><span aria-hidden="true">· </span>Y1</span>
+                  <span class="name">United States since 1877</span>
+                </h3>
+                <table aria-labelledby="hist-102-y1">
+                  <tbody>
+                    <tr>
+                      <th scope="row">Days</th>
+                      <td>Monday, Wednesday, and Friday</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Room or modality</th>
+                      <td>Not listed</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </article>
+
+              <article class="course-card">
+                <h3 id="phil-210-01">
+                  <span class="clock">12:00–12:50 PM <span class="zone">Central</span></span>
+                  <span class="code">PHIL 210 <span class="visually-hidden">section </span><span aria-hidden="true">· </span>01</span>
+                  <span class="name">Introduction to World Religions</span>
+                </h3>
+                <table aria-labelledby="phil-210-01">
+                  <tbody>
+                    <tr>
+                      <th scope="row">Days</th>
+                      <td>Monday, Wednesday, and Friday</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Room or modality</th>
+                      <td>Not listed</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </article>
+            </div>
+            <p class="note">No room or modality is listed for either section. The schedule names Monday, Wednesday, and Friday for these sections and no other days.</p>
+          </section>
+
+          <section id="v1">
+            <h2>V1 sections</h2>
+            <p class="intro">No meeting times are listed for these five sections. Days and room or modality are not listed either.</p>
+            <div class="cards">
+              <article class="course-card">
+                <h3 id="hist-101-v1">
+                  <span class="code">HIST 101 <span class="visually-hidden">section </span><span aria-hidden="true">· </span>V1</span>
+                  <span class="name">United States to 1877</span>
+                </h3>
+                <table aria-labelledby="hist-101-v1">
+                  <tbody>
+                    <tr>
+                      <th scope="row">Time</th>
+                      <td>Not listed</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Days</th>
+                      <td>Not listed</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Room or modality</th>
+                      <td>Not listed</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </article>
+
+              <article class="course-card">
+                <h3 id="hist-102-v1">
+                  <span class="code">HIST 102 <span class="visually-hidden">section </span><span aria-hidden="true">· </span>V1</span>
+                  <span class="name">United States since 1877</span>
+                </h3>
+                <table aria-labelledby="hist-102-v1">
+                  <tbody>
+                    <tr>
+                      <th scope="row">Time</th>
+                      <td>Not listed</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Days</th>
+                      <td>Not listed</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Room or modality</th>
+                      <td>Not listed</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </article>
+
+              <article class="course-card">
+                <h3 id="hist-152-v1">
+                  <span class="code">HIST 152 <span class="visually-hidden">section </span><span aria-hidden="true">· </span>V1</span>
+                  <span class="name">World History II since c. 1500</span>
+                </h3>
+                <table aria-labelledby="hist-152-v1">
+                  <tbody>
+                    <tr>
+                      <th scope="row">Time</th>
+                      <td>Not listed</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Days</th>
+                      <td>Not listed</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Room or modality</th>
+                      <td>Not listed</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </article>
+
+              <article class="course-card">
+                <h3 id="hist-270-v1">
+                  <span class="code">HIST 270 <span class="visually-hidden">section </span><span aria-hidden="true">· </span>V1</span>
+                  <span class="name">History of Non-Western Civilization: China</span>
+                </h3>
+                <table aria-labelledby="hist-270-v1">
+                  <tbody>
+                    <tr>
+                      <th scope="row">Time</th>
+                      <td>Not listed</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Days</th>
+                      <td>Not listed</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Room or modality</th>
+                      <td>Not listed</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </article>
+
+              <article class="course-card">
+                <h3 id="phil-120-v1">
+                  <span class="code">PHIL 120 <span class="visually-hidden">section </span><span aria-hidden="true">· </span>V1</span>
+                  <span class="name">Introduction to Ethics</span>
+                </h3>
+                <table aria-labelledby="phil-120-v1">
+                  <tbody>
+                    <tr>
+                      <th scope="row">Time</th>
+                      <td>Not listed</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Days</th>
+                      <td>Not listed</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Room or modality</th>
+                      <td>Not listed</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </article>
+            </div>
+          </section>
+
+          <section id="dates">
+            <h2>Spring term dates</h2>
+            <table class="dates">
+              <caption>Dates named on the teaching schedule. The weekday says Not listed when the schedule does not name one for that line.</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Date and weekday</th>
+                  <th scope="col">What happens</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">
+                    <span class="date">January 19</span>
+                    <span class="dow">Tuesday</span>
+                  </th>
+                  <td>Spring classes begin</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <span class="date">March 12</span>
+                    <span class="dow">Friday</span>
+                  </th>
+                  <td>Midterm for 16-week classes</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <span class="date">March 15–20</span>
+                    <span class="dow">Not listed</span>
+                  </th>
+                  <td>Spring break · No classes</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <span class="date">March 26</span>
+                    <span class="dow">Friday</span>
+                  </th>
+                  <td>Spring holiday · College closed</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <span class="date">May 11</span>
+                    <span class="dow">Tuesday</span>
+                  </th>
+                  <td>Last day to withdraw with a W from 16-week classes</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <span class="date">May 12–17</span>
+                    <span class="dow">Not listed</span>
+                  </th>
+                  <td>Final exams · Term ends Monday, May 17</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <span class="date">May 20</span>
+                    <span class="dow">Thursday</span>
+                  </th>
+                  <td>Grades due by <strong>11:00 AM</strong></td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <span class="date">May 21</span>
+                    <span class="dow">Friday</span>
+                  </th>
+                  <td>Graduation</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <footer class="page-footer">
+            <p>Course times from the spring faculty schedule.</p>
+            <p><a href="https://richland.smartcatalogiq.com/en/2026-2027/course-catalog/academic-calendar">Richland academic calendar</a></p>
+          </footer>
+            </div>
+            <div class="rail rail-right" aria-hidden="true"></div>
+          </div>
+          <div class="frame-bottom"></div>
+        </div>
       </div>
-      <button type="button" class="print-btn" id="print-schedule">Print schedule</button>
     </div>
-
-    <nav class="onpage" aria-label="On this page">
-      <ul>
-        <li><a href="#meetings">Monday, Wednesday, and Friday</a></li>
-        <li><a href="#v1">V1 sections</a></li>
-        <li><a href="#dates">Spring term dates</a></li>
-      </ul>
-    </nav>
-
-    <section id="meetings">
-      <h2>Monday, Wednesday, and Friday</h2>
-      <p class="intro">Regular meetings run January 20 through May 10. All times are Central. Term dates list Tuesday, January 19, as the day spring classes begin.</p>
-      <div class="cards pair">
-        <article class="course-card">
-          <h3 id="hist-102-y1">
-            <span class="clock">9:00–9:50 AM <span class="zone">Central</span></span>
-            <span class="code">HIST 102 <span class="visually-hidden">section </span><span aria-hidden="true">· </span>Y1</span>
-            <span class="name">United States since 1877</span>
-          </h3>
-          <table aria-labelledby="hist-102-y1">
-            <tbody>
-              <tr>
-                <th scope="row">Days</th>
-                <td>Monday, Wednesday, and Friday</td>
-              </tr>
-              <tr>
-                <th scope="row">Room or modality</th>
-                <td>Not listed</td>
-              </tr>
-            </tbody>
-          </table>
-        </article>
-
-        <article class="course-card">
-          <h3 id="phil-210-01">
-            <span class="clock">12:00–12:50 PM <span class="zone">Central</span></span>
-            <span class="code">PHIL 210 <span class="visually-hidden">section </span><span aria-hidden="true">· </span>01</span>
-            <span class="name">Introduction to World Religions</span>
-          </h3>
-          <table aria-labelledby="phil-210-01">
-            <tbody>
-              <tr>
-                <th scope="row">Days</th>
-                <td>Monday, Wednesday, and Friday</td>
-              </tr>
-              <tr>
-                <th scope="row">Room or modality</th>
-                <td>Not listed</td>
-              </tr>
-            </tbody>
-          </table>
-        </article>
-      </div>
-      <p class="note">No room or modality is listed for either section. The schedule names Monday, Wednesday, and Friday for these sections and no other days.</p>
-    </section>
-
-    <section id="v1">
-      <h2>V1 sections</h2>
-      <p class="intro">No meeting times are listed for these five sections. Days and room or modality are not listed either.</p>
-      <div class="cards">
-        <article class="course-card">
-          <h3 id="hist-101-v1">
-            <span class="code">HIST 101 <span class="visually-hidden">section </span><span aria-hidden="true">· </span>V1</span>
-            <span class="name">United States to 1877</span>
-          </h3>
-          <table aria-labelledby="hist-101-v1">
-            <tbody>
-              <tr>
-                <th scope="row">Time</th>
-                <td>Not listed</td>
-              </tr>
-              <tr>
-                <th scope="row">Days</th>
-                <td>Not listed</td>
-              </tr>
-              <tr>
-                <th scope="row">Room or modality</th>
-                <td>Not listed</td>
-              </tr>
-            </tbody>
-          </table>
-        </article>
-
-        <article class="course-card">
-          <h3 id="hist-102-v1">
-            <span class="code">HIST 102 <span class="visually-hidden">section </span><span aria-hidden="true">· </span>V1</span>
-            <span class="name">United States since 1877</span>
-          </h3>
-          <table aria-labelledby="hist-102-v1">
-            <tbody>
-              <tr>
-                <th scope="row">Time</th>
-                <td>Not listed</td>
-              </tr>
-              <tr>
-                <th scope="row">Days</th>
-                <td>Not listed</td>
-              </tr>
-              <tr>
-                <th scope="row">Room or modality</th>
-                <td>Not listed</td>
-              </tr>
-            </tbody>
-          </table>
-        </article>
-
-        <article class="course-card">
-          <h3 id="hist-152-v1">
-            <span class="code">HIST 152 <span class="visually-hidden">section </span><span aria-hidden="true">· </span>V1</span>
-            <span class="name">World History II since c. 1500</span>
-          </h3>
-          <table aria-labelledby="hist-152-v1">
-            <tbody>
-              <tr>
-                <th scope="row">Time</th>
-                <td>Not listed</td>
-              </tr>
-              <tr>
-                <th scope="row">Days</th>
-                <td>Not listed</td>
-              </tr>
-              <tr>
-                <th scope="row">Room or modality</th>
-                <td>Not listed</td>
-              </tr>
-            </tbody>
-          </table>
-        </article>
-
-        <article class="course-card">
-          <h3 id="hist-270-v1">
-            <span class="code">HIST 270 <span class="visually-hidden">section </span><span aria-hidden="true">· </span>V1</span>
-            <span class="name">History of Non-Western Civilization: China</span>
-          </h3>
-          <table aria-labelledby="hist-270-v1">
-            <tbody>
-              <tr>
-                <th scope="row">Time</th>
-                <td>Not listed</td>
-              </tr>
-              <tr>
-                <th scope="row">Days</th>
-                <td>Not listed</td>
-              </tr>
-              <tr>
-                <th scope="row">Room or modality</th>
-                <td>Not listed</td>
-              </tr>
-            </tbody>
-          </table>
-        </article>
-
-        <article class="course-card">
-          <h3 id="phil-120-v1">
-            <span class="code">PHIL 120 <span class="visually-hidden">section </span><span aria-hidden="true">· </span>V1</span>
-            <span class="name">Introduction to Ethics</span>
-          </h3>
-          <table aria-labelledby="phil-120-v1">
-            <tbody>
-              <tr>
-                <th scope="row">Time</th>
-                <td>Not listed</td>
-              </tr>
-              <tr>
-                <th scope="row">Days</th>
-                <td>Not listed</td>
-              </tr>
-              <tr>
-                <th scope="row">Room or modality</th>
-                <td>Not listed</td>
-              </tr>
-            </tbody>
-          </table>
-        </article>
-      </div>
-    </section>
-
-    <section id="dates">
-      <h2>Spring term dates</h2>
-      <table class="dates">
-        <caption>Dates named on the teaching schedule. The weekday says Not listed when the schedule does not name one for that line.</caption>
-        <thead>
-          <tr>
-            <th scope="col">Date and weekday</th>
-            <th scope="col">What happens</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">
-              <span class="date">January 19</span>
-              <span class="dow">Tuesday</span>
-            </th>
-            <td>Spring classes begin</td>
-          </tr>
-          <tr>
-            <th scope="row">
-              <span class="date">March 12</span>
-              <span class="dow">Friday</span>
-            </th>
-            <td>Midterm for 16-week classes</td>
-          </tr>
-          <tr>
-            <th scope="row">
-              <span class="date">March 15–20</span>
-              <span class="dow">Not listed</span>
-            </th>
-            <td>Spring break · No classes</td>
-          </tr>
-          <tr>
-            <th scope="row">
-              <span class="date">March 26</span>
-              <span class="dow">Friday</span>
-            </th>
-            <td>Spring holiday · College closed</td>
-          </tr>
-          <tr>
-            <th scope="row">
-              <span class="date">May 11</span>
-              <span class="dow">Tuesday</span>
-            </th>
-            <td>Last day to withdraw with a W from 16-week classes</td>
-          </tr>
-          <tr>
-            <th scope="row">
-              <span class="date">May 12–17</span>
-              <span class="dow">Not listed</span>
-            </th>
-            <td>Final exams · Term ends Monday, May 17</td>
-          </tr>
-          <tr>
-            <th scope="row">
-              <span class="date">May 20</span>
-              <span class="dow">Thursday</span>
-            </th>
-            <td>Grades due by <strong>11:00 AM</strong></td>
-          </tr>
-          <tr>
-            <th scope="row">
-              <span class="date">May 21</span>
-              <span class="dow">Friday</span>
-            </th>
-            <td>Graduation</td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
-
-    <footer class="page-footer">
-      <p>Course times from the spring faculty schedule.</p>
-      <p><a href="https://richland.smartcatalogiq.com/en/2026-2027/course-catalog/academic-calendar">Richland academic calendar</a></p>
-    </footer>
   </main>
 
   <script>
