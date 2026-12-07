@@ -99,6 +99,179 @@
             font-size: 1.1rem;
         }
 
+        .course-intro {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 3rem;
+            font-size: 1.15rem;
+            color: var(--ink-light);
+        }
+
+        .unit-section {
+            margin-bottom: 3rem;
+        }
+
+        .unit-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--marble);
+        }
+
+        .unit-icon {
+            font-size: 2rem;
+            flex: 0 0 auto;
+            line-height: 1;
+        }
+
+        .unit-header h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.4rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            color: var(--ink);
+        }
+
+        .unit-header .chapter-label {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 0.9rem;
+            color: var(--bronze);
+            font-weight: 500;
+            margin-left: auto;
+        }
+
+        .lectures-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .lecture-card {
+            background: var(--parchment-light);
+            border: 1px solid var(--marble);
+            border-radius: 6px;
+            padding: 1.25rem 1.5rem;
+            text-decoration: none;
+            color: var(--ink);
+            position: relative;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px var(--shadow);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .lecture-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 6px 6px 0 0;
+            transition: height 0.3s ease;
+        }
+
+        .lecture-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px var(--shadow);
+        }
+
+        .lecture-card:hover::before {
+            height: 6px;
+        }
+
+        .lecture-card:focus {
+            outline: 3px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .pdf-badge {
+            display: inline-block;
+            align-self: flex-start;
+            font-family: 'Cinzel', serif;
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--bronze);
+            border: 1px solid var(--marble);
+            border-radius: 3px;
+            padding: 0.1rem 0.4rem;
+            margin-bottom: 0.5rem;
+            background: var(--marble);
+        }
+
+        .reveal-badge {
+            color: #1f6370;
+            border-color: #b8d8dd;
+            background: #e3f1f3;
+        }
+
+        .lecture-day {
+            font-family: 'Cinzel', serif;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--bronze);
+            margin-bottom: 0.5rem;
+        }
+
+        .lecture-card h3 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            font-weight: 500;
+            line-height: 1.3;
+            margin-bottom: 0.5rem;
+            color: var(--ink);
+        }
+
+        .lecture-card p {
+            font-size: 0.95rem;
+            color: var(--ink-light);
+            line-height: 1.4;
+            flex-grow: 1;
+        }
+
+        .lecture-arrow {
+            position: absolute;
+            bottom: 1rem;
+            right: 1rem;
+            font-size: 1.2rem;
+            color: var(--bronze);
+            opacity: 0;
+            transform: translateX(-8px);
+            transition: all 0.3s ease;
+        }
+
+        .lecture-card:hover .lecture-arrow {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .more-coming {
+            text-align: center;
+            padding: 2rem 2rem 2.25rem;
+            background: var(--parchment-light);
+            border: 2px dashed var(--bronze);
+            border-radius: 8px;
+        }
+
+        .more-coming h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            color: var(--ink-light);
+            margin-bottom: 0.6rem;
+        }
+
+        .more-coming p {
+            color: var(--ink-light);
+            font-size: 1.05rem;
+        }
+
         .back-link {
             display: inline-block;
             margin-top: 2rem;
@@ -116,6 +289,15 @@
         .back-link:hover {
             background: var(--accent-dark);
         }
+
+        @media (max-width: 768px) {
+            header { padding: 1.5rem 1rem 2rem; }
+            main { padding: 2rem 1rem 3rem; }
+            .unit-header { flex-wrap: wrap; }
+            .unit-header .chapter-label { margin-left: 0; width: 100%; margin-top: 0.25rem; }
+            .lectures-grid { grid-template-columns: 1fr; gap: 1rem; }
+            .lecture-card { padding: 1rem 1.25rem; }
+        }
     </style>
 </head>
 <body>
@@ -126,10 +308,30 @@
     </header>
 
     <main>
-        <div class="placeholder">
-            <div class="placeholder-icon">📜</div>
-            <h2>Lectures Coming Soon</h2>
-            <p>This course is currently under development. Check back for lectures on ancient civilizations, trade networks, empires, revolutions, and the interconnected forces that have shaped our global community.</p>
+        <p class="course-intro">
+            The big story of how people, goods, ideas, and power connected the world.
+        </p>
+
+        <section class="unit-section unit-trade">
+            <div class="unit-header">
+                <span class="unit-icon" aria-hidden="true">🐪</span>
+                <h2>Trade Networks</h2>
+                <span class="chapter-label">1 lecture</span>
+            </div>
+            <div class="lectures-grid">
+                <a href="reveal_decks/The_Silk_Road_Creating_the_Afro-Eurasian_World_World_History.html" class="lecture-card">
+                    <span class="lecture-day">Standalone Lecture</span>
+                    <span class="pdf-badge reveal-badge">Interactive Reveal Deck</span>
+                    <h3>The Silk Road: Creating the Afro-Eurasian World</h3>
+                    <p>The Silk Road as a connected system: the routes, oasis cities, and trust networks that carried goods, ideas, technology, and disease across Eurasia, and the power that made them work.</p>
+                    <span class="lecture-arrow">&#8594;</span>
+                </a>
+            </div>
+        </section>
+
+        <div class="more-coming">
+            <h2>More Lectures Coming Soon</h2>
+            <p>This course is still under development. Check back for lectures on ancient civilizations, empires, revolutions, and the interconnected forces that have shaped our global community.</p>
             <a href="../index.html" class="back-link">← Return to The Lyceum</a>
         </div>
     </main>
