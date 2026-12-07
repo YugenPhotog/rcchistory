@@ -3518,3 +3518,62 @@ None. All nine manifest items now have selected images and documented reuse term
 - **License/status:** Original teaching graphic for this course
 - **Attribution:** AI-generated title illustration made for this deck. An interpretation, not a historical source.
 - **Notes:** Converted from the untracked source PNG `The Opium War_ Empire and Conflict.png` (1672 × 941) to WebP at quality 85, native resolution kept (under 1920 px wide). Replaced William John Huggins, *The Opium Ships at Lintin, China, 1824* (`01-lintin-opium-ships.webp`) as the slide a title image. The Lintin file is unused and was left in the folder. Caption and sources list credit this image as AI-generated, not a historical source.
+
+
+## `chapter-05/images/changan-elite/HIST270_ch05_lec3_yongtai_tomb_court_ladies_mural.webp`
+
+- **Requested filename:** `HIST270_ch05_lec3_yongtai_tomb_court_ladies_mural.webp`
+- **Deck / slide:** HIST 270 Ch05 Lec3 styleFA26 draft, slide Q (`seg-families`, segment 3 opener)
+- **Source website:** Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Tomb_of_Princess_Yongtai_(9906271646).jpg
+- **Image/object title:** Court ladies, wall painting from the tomb of Princess Yongtai (Qianling), 706
+- **Creator/artist:** Tang court painters, tomb of Princess Yongtai
+- **Date/period:** 706
+- **License/status:** Gary Todd, CC0 1.0 (public domain dedication)
+- **Attribution:** Photo by Gary Todd, CC0, via Wikimedia Commons
+- **Notes:** 1920 × 1280, WebP q80. The real model for the Chapter 5 Tang tomb-mural style.
+
+## `chapter-05/images/changan-elite/HIST270_ch05_lec3_sancai_camel_musicians_723.webp`
+
+- **Requested filename:** `HIST270_ch05_lec3_sancai_camel_musicians_723.webp`
+- **Deck / slide:** HIST 270 Ch05 Lec3 styleFA26 draft, slide AD (`ps-silkroad`)
+- **Source website:** Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Tang_Sancai_Porcelain_with_Musicians_on_a_Camel.jpg
+- **Image/object title:** Three-color (sancai) camel carrying musicians, from a tomb of 723, National Museum of China
+- **Creator/artist:** Tang potters
+- **Date/period:** 723
+- **License/status:** Gary Todd, CC0 1.0
+- **Attribution:** Photo by Gary Todd, CC0, via Wikimedia Commons
+- **Notes:** 960 × 1440, WebP q80, shown uncropped (fit-contain). Replaces `HIST270_ch05_lec3_ps_caravan_revFA26.png`, which the FA26 deck referenced but which was never added to the repo.
+
+## `chapter-05/images/changan-elite/HIST270_ch05_lec3_xian_stele_781_beilin_photo.webp`
+
+- **Requested filename:** `HIST270_ch05_lec3_xian_stele_781_beilin_photo.webp`
+- **Deck / slide:** HIST 270 Ch05 Lec3 styleFA26 draft, slide AE (`ps-religion`)
+- **Source website:** Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Nestorian_Stone,_781_AD_(9913306745).jpg
+- **Image/object title:** The Xi'an Stele ("Nestorian Stele"), 781, Beilin (Forest of Steles) Museum, Xi'an
+- **Creator/artist:** Erected by the Church of the East community in Chang'an
+- **Date/period:** 781
+- **License/status:** Gary Todd, CC0 1.0
+- **Attribution:** Photo by Gary Todd, CC0, via Wikimedia Commons
+- **Notes:** 960 × 1440 crop, WebP q80.
+
+## `chapter-05/images/changan-elite/HIST270_ch05_lec3_giant_wild_goose_pagoda_photo.webp`
+
+- **Requested filename:** `HIST270_ch05_lec3_giant_wild_goose_pagoda_photo.webp`
+- **Deck / slide:** HIST 270 Ch05 Lec3 styleFA26 draft, slide AA (`next-lecture`, bridge to Lecture 4)
+- **Source website:** Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Giant_Wild_Goose_Pagoda,_Xi'an,_May,_2018-1.jpg
+- **Image/object title:** Giant Wild Goose Pagoda, Xi'an (first built 652 for Xuanzang's scriptures; rebuilt later)
+- **Creator/artist:** Alexey Komarov (User:Alexkom000)
+- **Date/period:** Photo May 2018
+- **License/status:** CC BY-SA 4.0
+- **Attribution:** Photo by Alexey Komarov, CC BY-SA 4.0, via Wikimedia Commons
+- **Notes:** Resized to 1920 × 1315, WebP q80.
+
+## `chapter-05/images/changan-elite/` (Ch05 Lec3 AI images, FA26 and pending)
+
+- **Deck / slide:** HIST 270 Ch05 Lec3 styleFA26 draft
+- **Source website:** Made for this deck (not historical paintings or photographs)
+- **Creator/artist:** AI-generated illustrations made for HIST 270 Study Buddy decks
+- **License/status:** Original teaching graphics for this course
+- **Attribution:** AI-generated interpretations in the Chapter 5 Tang tomb-mural style; not historical sources.
+- **Notes:** The sixteen FA26 scenes (`HIST270_ch05_lec3_01` to `19 ... _revFA26`) were converted from PNG to WebP at quality 80 with no change to the pictures; the PNGs stay for the live deck. Four new images were approved by Steven and generated on 2026-12-05 (Tang tomb-mural style, 1280 × 720, WebP q80): `HIST270_ch05_lec3_D_tangmural_v1_20261205.webp` (slide D, Chang'an at dawn, ward gates opening, drummers on a gate tower), `HIST270_ch05_lec3_J_tangmural_v1_20261205.webp` (slide J, envoys from Korea, Japan, Tibet, and Central Asia with gifts in a palace courtyard), `HIST270_ch05_lec3_AC_tangmural_v1_20261205.webp` (slide AC, canal barges supplying Luoyang beside a mountain-ringed, soldier-filled Chang'an), and `HIST270_ch05_lec3_AG_tangmural_v1_20261205.webp` (slide AG, Tang Guangzhou seaport with foreign ships). Each was generated with a Qianling tomb-mural photograph (Princess Yongtai, c. 706) as a style reference; they are AI interpretations, not historical sources. The portrait FA26 scenes are now shown whole (portrait layout) instead of cropped to 16:9.
+- **Added 2026-12-06 (t713u), approved 2026-12-07:** `HIST270_ch05_lec3_AK_nine_ranks_aristocrats_v1_20261206.webp` (slide AK, also reused as the "before" picture on slide AL; Tang tomb-mural style, 864 × 1152 portrait, WebP q88): aristocrats in a pillared hall, a kneeling youth presenting a family record, and an official holding a scroll of colored bands that stands for the Nine Ranks; no writing in the image. It is an AI interpretation of the Northern and Southern Dynasties elite in the Tang tomb-mural style, not a historical source.
