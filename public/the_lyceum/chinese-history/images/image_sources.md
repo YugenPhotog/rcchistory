@@ -487,6 +487,15 @@ None. All nine manifest items now have selected images and documented reuse term
 
 Files live in `reveal_decks/chapter-01/images/ch01-lec2/`. Deck: `HIST270_ch01_lec2_writing_bronze_wider_world_revised_FA26.html`. Slide letters are permanent IDs.
 
+## `HIST270_ch01_lec2_00_title_collage_ai_revFA26.webp`
+
+- **Used on:** Ch01 Lec2 FA26 deck, slide A (title), added 2026-12-07; replaces the title card `HIST270_ch01_lec2_01_title_card_revFA26.webp` (file kept in `images/ch01-lec2/`, unused by the current deck).
+- **Description:** AI-generated layered paper collage. A torn cream parchment panel in the center reads "Writing, Bronze, and the Wider World". Around it: a bundle of bamboo writing slips, a turtle-shell oracle plastron, copper ore and a clay casting mold, the giant rectangular Houmuwu ding, a Sanxingdui bronze mask, and an old ink map with a horse-drawn chariot.
+- **Source:** AI-generated at Steven Austin's request, 2026-12-07; awaiting Steven's approval. Not a historical source.
+- **License/status:** Course illustration (AI-generated).
+- **Attribution:** Small "AI-generated title art" note in the corner pill on the title slide; listed on the Sources slide.
+- **Notes:** WebP, 1280 x 720, quality 82.
+
 ## `HIST270_ch01_lec2_01_title_card_revFA26.webp`
 - **Used on:** slide A
 - **Source:** converted to WebP from the previous deck image `ch01_lec2_title.jpg`; see its existing `ch01_lec2_…` entry earlier in this file for source, license and attribution.
@@ -783,7 +792,16 @@ Files live in `reveal_decks/chapter-01/images/ch01-lec2/`. Deck: `HIST270_ch01_l
 
 # Chapter 1, Lecture 3 (revised FA26 deck)
 
-Files live in `reveal_decks/chapter-01/images/ch01-lec3/`. Deck: `HIST270_ch01_lec3_zhou_mandate_lords_songs_revised_FA26.html`. Slide letters are permanent IDs. No image in this deck is AI-generated.
+Files live in `reveal_decks/chapter-01/images/ch01-lec3/`. Deck: `HIST270_ch01_lec3_zhou_mandate_lords_songs_revised_FA26.html`. Slide letters are permanent IDs. One image in this deck is AI-generated: the title collage on slide A (2026-12-07).
+
+## `HIST270_ch01_lec3_00_title_collage_ai_revFA26.webp`
+
+- **Used on:** Ch01 Lec3 FA26 deck, slide A (title), added 2026-12-07; replaces the He zun title photograph `HIST270_ch01_lec3_01_title_he_zun_face_revFA26.webp` (file kept in `images/ch01-lec3/`, unused by the current deck).
+- **Description:** AI-generated layered paper collage. A torn cream parchment panel in the center reads "Heaven's Mandate". Around it: a torn blue sky with clouds and a sun, the Li gui bronze vessel on its square base, a rack of bronze bells, a walled garrison town with a chariot, and an ink drawing of farmers and a family by a thatched farmhouse in millet fields.
+- **Source:** AI-generated at Steven Austin's request, 2026-12-07; awaiting Steven's approval. Not a historical source.
+- **License/status:** Course illustration (AI-generated).
+- **Attribution:** Small "AI-generated title art" note in the corner pill on the title slide; listed on the Sources slide.
+- **Notes:** WebP, 1280 x 720, quality 82.
 
 ## `HIST270_ch01_lec3_01_title_he_zun_face_revFA26.webp`
 - **Used on:** slide A
