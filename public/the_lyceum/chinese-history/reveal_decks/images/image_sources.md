@@ -3682,3 +3682,36 @@ None. All nine manifest items now have selected images and documented reuse term
 - **License/status:** Original teaching graphics for this course
 - **Attribution:** AI-generated interpretations in the Chapter 5 Tang tomb-mural style; not historical sources.
 - **Notes:** The fifteen FA26 scenes (`HIST270_ch05_lec4_01` to `15 ... _revFA26`, 1024 × 1536) were converted from PNG to WebP at quality 80 with no change to the pictures; the PNGs stay in the folder for the archived deck. On 2026-12-07 every repeated picture was replaced so that no image appears twice: images 04, 05, 12, and 14, which had been reused in the Pierian Spring, now appear once each (slides H, F, W, and Y), and image 02 now appears only on slide C. One new AI image was generated on 2026-12-07 with the old image 14 as a style reference: `HIST270_ch05_lec4_ps_845_bronze_furnace_v1_20261207.webp` (slide AJ, Tang tomb-mural style, 864 × 1152 portrait, WebP q82): clerks count coin and grain in a monastery courtyard while soldiers carry a bronze Buddha toward a furnace and monks look on; no writing in the image. It is an AI interpretation, not a historical source. Slide M reuses `chapter-05/images/changan-elite/HIST270_ch05_lec3_17_examination_compound_revFA26.webp` from Lecture 3.
+
+## `chapter-05/images/an-lushan-aftermath/` (Ch05 Lec5 AI images, FA26 rebuild)
+
+- **Deck / slide:** HIST 270 Ch05 Lec5 FA26 rebuild (slides AM, F, AP, H, I, J, AR, L, M, N, AS, U, V, W, X, AY, AA, AD, BF, BG, BH)
+- **Source website:** Made for this deck (not historical paintings or photographs)
+- **Creator/artist:** AI-generated illustrations made for HIST 270 Study Buddy decks
+- **License/status:** Original teaching graphics for this course
+- **Attribution:** AI-generated interpretations in the Chapter 5 Tang tomb-mural style; not historical sources.
+- **Notes:** Steven approved the 21 image briefs on 2026-12-08, and the 21 images were generated on 2026-12-08 in the Chapter 5 Tang tomb-mural style (pale plaster ground, mineral pigments, ink outlines, modeled on the Qianling and Princess Yongtai murals, c. 706), with approved Ch05 Lec3 tangmural scenes and a Yongtai mural photograph as style references. Each replaced a 1536 × 1024 `*_tangmural_PENDING.webp` placeholder of the same slide letter. All are 1280 × 720 (16:9), converted to WebP at quality 80, which matches the approved Lec1 to Lec3 tangmural images. The version number in each file name is the generation pass used. The draft is not live; the live deck is `HIST270_ch05_lec5_an_lushan_aftermath_revFA26.html`.
+
+| File | Slide | Subject |
+|---|---|---|
+| `HIST270_ch05_lec5_AM_tangmural_v1_20261208.webp` | AM (segment opener) | A permanent Tang frontier garrison on the northern steppe, 740s |
+| `HIST270_ch05_lec5_F_tangmural_v1_20261208.webp` | F (segment opener) | An Lushan's army on review at Fanyang, early 750s |
+| `HIST270_ch05_lec5_AP_tangmural_v2_20261208.webp` | AP | An Lushan as court favorite bowing before Emperor Xuanzong and Yang Guifei, about 750 (regenerated: v1 placed the consort away from the emperor) |
+| `HIST270_ch05_lec5_H_tangmural_v1_20261208.webp` | H | Court rivalry between Yang Guozhong and An Lushan, 750s |
+| `HIST270_ch05_lec5_I_tangmural_v1_20261208.webp` | I (segment opener) | The rebel army marches south, winter 755 |
+| `HIST270_ch05_lec5_J_tangmural_v1_20261208.webp` | J | The rebels reach Luoyang, late 755 |
+| `HIST270_ch05_lec5_AR_tangmural_v1_20261208.webp` | AR | The army leaves the Tong Pass, summer 756 |
+| `HIST270_ch05_lec5_L_tangmural_v2_20261208.webp` | L | Uighur allies and the price in silk, 757 (regenerated: v1 looked like folded documents, not silk) |
+| `HIST270_ch05_lec5_M_tangmural_v1_20261208.webp` | M | Plotting at the rebel court, 757 |
+| `HIST270_ch05_lec5_N_tangmural_v1_20261208.webp` | N | Pardoned rebels receive their appointments, 763 |
+| `HIST270_ch05_lec5_AS_tangmural_v1_20261208.webp` | AS | A Hebei governor's court, late 700s |
+| `HIST270_ch05_lec5_U_tangmural_v1_20261208.webp` | U (segment opener) | A Jiangnan canal city, 800s |
+| `HIST270_ch05_lec5_V_tangmural_v1_20261208.webp` | V | Tibet moves into the Silk Road cities, after 755 |
+| `HIST270_ch05_lec5_W_tangmural_v1_20261208.webp` | W | Land changes hands, late 700s |
+| `HIST270_ch05_lec5_X_tangmural_v1_20261208.webp` | X | Salt works and the Salt Commission, 700s |
+| `HIST270_ch05_lec5_AY_tangmural_v2_20261208.webp` | AY (segment opener) | Eunuchs and the palace army, early 800s (regenerated: v1 had a woman among the left figures and unclear eunuch command) |
+| `HIST270_ch05_lec5_BF_tangmural_v1_20261208.webp` | BF | The aftermath of the failed purge, Chang'an, 835 |
+| `HIST270_ch05_lec5_AA_tangmural_v1_20261208.webp` | AA | Han Yu's memorial and the relic procession, 819 |
+| `HIST270_ch05_lec5_BG_tangmural_v1_20261208.webp` | BG | Han Yu writing in the "ancient style," early 800s |
+| `HIST270_ch05_lec5_AD_tangmural_v1_20261208.webp` | AD | Huang Chao's army enters Chang'an, 881 |
+| `HIST270_ch05_lec5_BH_tangmural_v3_20261208.webp` | BH | Reprisal in Chang'an after a poem mocked the rebel government, 881 (regenerated twice: v1 static, v2 a rope line like a chain gang) |
