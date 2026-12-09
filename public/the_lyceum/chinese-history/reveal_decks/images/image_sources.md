@@ -3715,3 +3715,81 @@ None. All nine manifest items now have selected images and documented reuse term
 | `HIST270_ch05_lec5_BG_tangmural_v1_20261208.webp` | BG | Han Yu writing in the "ancient style," early 800s |
 | `HIST270_ch05_lec5_AD_tangmural_v1_20261208.webp` | AD | Huang Chao's army enters Chang'an, 881 |
 | `HIST270_ch05_lec5_BH_tangmural_v3_20261208.webp` | BH | Reprisal in Chang'an after a poem mocked the rebel government, 881 (regenerated twice: v1 static, v2 a rope line like a chain gang) |
+
+## `chapter-08/images/ch08-lec1/HIST270_ch08_lec1_03c_map_five_dynasties_907_960_herrmann_revFA26.webp`
+
+- **Requested filename:** `HIST270_ch08_lec1_03c_map_five_dynasties_907_960_herrmann_revFA26.webp`
+- **Deck / slide:** HIST 270 Ch08 Lec1 FA26 rebuild, slide C (`five-dynasties`)
+- **Source website:** https://commons.wikimedia.org/wiki/File:Five_Dynasties_and_Ten_Kingdoms_907-979.jpg
+- **Image/object title:** "The Five Dynasties, 907-960 A.D." (four period maps), Map 28
+- **Creator/artist:** Albert Herrmann (designer); drawn and printed by Georg Westermann
+- **Date/period:** 1935 (*Historical and Commercial Atlas of China*, Harvard-Yenching Institute)
+- **License/status:** Public domain (per Wikimedia Commons)
+- **Attribution:** Albert Herrmann, *Historical and Commercial Atlas of China* (1935), public domain, via Wikimedia Commons
+- **Notes:** Cropped to the four map panels and their captions (1242 × 1775), WebP q85. Replaces Ian Kiu's 923 map (CC BY 3.0), which is also used in Ch05 Lec5 slide AE, so the two decks no longer repeat an image. Labels use Wade-Giles spellings ("Later T'ang," "Later Tsin"); the slide notes say so.
+
+## `chapter-08/images/ch08-lec1/` (Ch08 Lec1 AI images, FA26 rebuild)
+
+- **Deck / slide:** HIST 270 Ch08 Lec1 FA26 rebuild (slides A, Z, E, AC, G, AD, AP, AG, M, N, O, P, AK, AR)
+- **Source website:** Made for this deck (not historical paintings or photographs)
+- **Creator/artist:** AI-generated illustrations made for HIST 270 Study Buddy decks
+- **License/status:** Original teaching graphics for this course
+- **Attribution:** AI-generated interpretations in the Chapter 8 Northern Song handscroll style; not historical sources.
+- **Notes:** Steven approved the 12 image briefs (`ch08_lec1_image_briefs.md`) on 2026-12-09 and asked for one more scene for the new Treaty of Chanyuan slide (AP), since no suitable public-domain or CC image of the treaty exists. All 13 were generated on 2026-12-09 in the Chapter 8 Northern Song handscroll style (ink and light color on silk, ruled-line architecture, many small figures, high panoramic view), with two public-domain details of *Along the River During the Qingming Festival* (via Wikimedia Commons: the rainbow bridge and a city gate tower) as style references. Each replaced a `*_songscroll_PENDING.webp` placeholder of the same slide letter (AP had none). All are 1280 × 720 (16:9), WebP q80, matching the Ch05 Lec5 AI images. The version number in each file name is the generation pass used. Any Chinese-looking characters in the images are decorative.
+
+| File | Slide | Subject |
+|---|---|---|
+| `HIST270_ch08_lec1_A_songscroll_v1_20261209.webp` | A (title) | Kaifeng and the Bian River about 1100, with Khitan horsemen and felt tents beyond the northern passes |
+| `HIST270_ch08_lec1_Z_songscroll_v1_20261209.webp` | Z (segment opener) | The age of generals: a mounted commander leads troops past a walled town gate, 950s |
+| `HIST270_ch08_lec1_E_songscroll_v1_20261209.webp` | E | Taizu's court about 965: a general hands his command tally to a civil official |
+| `HIST270_ch08_lec1_AC_songscroll_v2_20261209.webp` | AC (segment opener) | Khitan horsemen on a snowy ridge above a Song border town, about 1000 (regenerated: v1 showed a Ming-style stone Great Wall and fortress) |
+| `HIST270_ch08_lec1_G_songscroll_v3_20261209.webp` | G | Liao's mobile northern court of felt tents, wagons, and herds, about 1000 (regenerated twice: v1 gave the Khitans Chinese topknots, v2 made them look like shaven monks) |
+| `HIST270_ch08_lec1_AD_songscroll_v2_20261209.webp` | AD | Chinese and Khitan officials in one hall at Liao's Southern Capital, about 1050 (regenerated: in v1 no official looked Khitan) |
+| `HIST270_ch08_lec1_AP_songscroll_v2_20261209.webp` | AP | Song and Liao envoys exchange treaty texts at Chanyuan, with carts of silk and silver, early 1005 (regenerated: in v1 the Liao envoy wore a Song official's cap) |
+| `HIST270_ch08_lec1_AG_songscroll_v1_20261209.webp` | AG (segment opener) | Jurchen cavalry ride out of a snowy forest toward a burning Liao fort, about 1120 |
+| `HIST270_ch08_lec1_M_songscroll_v1_20261209.webp` | M | Song envoys and Jurchen chiefs bargain over a frontier map, about 1118 |
+| `HIST270_ch08_lec1_N_songscroll_v2_20261209.webp` | N | Jurchen escorts lead captives and ransom carts out of Kaifeng's gate in the snow, 1127 (regenerated: v1 put the procession on top of the city wall) |
+| `HIST270_ch08_lec1_O_songscroll_v1_20261209.webp` | O | A Jurchen ruler with Chinese and Khitan officials in a Jin government hall, about 1160 |
+| `HIST270_ch08_lec1_P_songscroll_v5_20261209.webp` | P | A Jurchen-language school in Jin north China, about 1170 (regenerated four times: v1 Qing-style skullcaps, v2 and v4 Qing-looking single queues, v3 hat knobs; v5 is an edit of v3) |
+| `HIST270_ch08_lec1_AK_songscroll_v1_20261209.webp` | AK (segment opener) | Hangzhou and West Lake as the Song court arrives by boat, about 1140 |
+| `HIST270_ch08_lec1_AR_songscroll_v2_20261209.webp` | AR (four peoples) | Four standing men in a row, left to right: Han Song official (winged cap), Khitan (shaved crown, forehead fringe, loose temple locks), Tangut (shaved crown, forehead fringe, large earrings), Jurchen (bare shaved head, one braid down the back, white robe). Added 2026-12-09 at Steven's request (pt792u); v2 regenerated the same day (pt795u) to make the hair differences obvious at slide size (v1 had weak hair differences and a Jurchen headband that hid the shave; v1 deleted). Labels under each figure are HTML text, not part of the image. Caption: "AI-generated image, based on period murals and texts; not a historical record." Checked for Qing queues and Ming dress: none. |
+| `HIST270_ch08_lec1_D_songscroll_v1_20261209.webp` | D (Chenqiao) | Pre-dawn army camp at Chenqiao, 960: soldiers in iron helmets and lamellar armor drape the yellow imperial robe over a startled, bearded Zhao Kuangyin; tents, torches, spears, a gate tower behind (added 2026-12-09 at Steven's request, pt795u; caption "AI-generated image"). One generation pass; checked for Ming or Qing armor and tents: none. Prompted with Qingming scroll gate and bridge crops for architecture and dress. Replaces the court portrait on the slide; the portrait now sits in the slide's Study Buddy notes. |
+
+## `chapter-08/images/ch08-lec1/HIST270_ch08_lec1_AR_songscroll_v2_20261209.webp` (references for the four-peoples image)
+
+- **Deck / slide:** HIST 270 Ch08 Lec1 FA26 rebuild, slide AR (`four-peoples`)
+- **Source:** AI-generated for this course (1280 x 720, WebP q80), prompted with four reference images: a Khitan man from a Liao tomb mural (Wikimedia Commons, public domain, "KhitanMural.jpg" and the Lindong Paolou Hill fragment by BabelStone, CC BY-SA 3.0, used only as reference), a Tangut figure from the Khara-Khoto paintings (Hermitage Museum, public domain), a Song official's winged cap (anonymous Song court portrait, National Palace Museum, public domain), and a Qingming scroll gate detail for the handscroll style.
+- **Evidence behind the hair and dress (checked again 2026-12-09, pt795u):** Khitan: Liao tomb murals (Lindong, Chifeng) and Wang Chunyan, "Archaeological Observations on Liao Dress" (2024; shaved crown, locks at the temples, round-collar tube robe, luofeng boots; early Liao garments mostly left-lapel), with Shen Kuo quoted there (cut the hair, let both side locks hang); *Liao shi* ch. 56 (hunting robes left-lapel). Tangut: *Xu zizhi tongjian changbian* ch. 115 (1033/34 order to shave the crown, large earrings), as cited by Ruth Dunnell in *The Cambridge History of China* vol. 6; Khara-Khoto and Yulin Cave 29 donor figures (forehead fringe and hair framing the face). Jurchen: *Sanchao beimeng huibian* ch. 3 and *Da Jin guozhi* ch. 39 (braids unlike the Khitan, gold earrings, hair at the back tied with colored silk, white clothing, short left-lapel robe), *Jin shi* ch. 43 (head cloth, round collar, narrow sleeves); Zhang Yu's Jin painting of Lady Wenji shows two braids, and the sources differ on one braid or two. No clear period picture of a Jurchen man from before 1115 is in a public-domain source; this figure rests on the texts and on the Wenji painting. Han: Song court portraits (winged futou cap, wide sleeves).
+- **Note on lapels:** the three northern peoples share a belted round-collar riding robe, and left lapels are not unique to the Jurchen; hair is the clearer marker, so the caption says so.
+- **Generation history:** peoples_four_v1 and v2 (first slide version, v1 file); v3 (new hair brief, Khitan drawn with braids); v4 (edit of v3, Khitan locks loose, only the Jurchen braided) is the image in the deck. Working files in /workspace/ch08l1_rev/peoples/ai/.
+- **Real-image alternative considered:** a four-panel of real images (Han: Song court portraits or the Qingming scroll; Khitan: Liao tomb murals; Tangut: Khara-Khoto or Wuwei paintings; Jurchen: none found). Not used because the Jurchen panel has no period source.
+- **License/status:** Original teaching graphic; the reference images are public domain except the BabelStone photograph (CC BY-SA 3.0), which was a reference only and does not appear in the output.
+
+## `chapter-08/images/ch08-lec1/HIST270_ch08_lec1_F_map_sixteen_prefectures_plotted_FA26.webp`
+
+- **Deck / slide:** HIST 270 Ch08 Lec1 FA26 rebuild, slide F (`sixteen`). Replaces the Map 8.1 detail (`..._04_map81_detail_liao_north_revFA26.webp`) on this slide; that detail file is now unreferenced by the deck.
+- **Source:** Plotted in code for this course (Python, matplotlib, shapely), 2026-12-09. Base geography: Natural Earth 1:10m (public domain). Prefecture seats: China Historical GIS (CHGIS) version 6, Harvard Yenching Institute and Fudan University Center for Historical Geographic Studies, non-commercial educational use with citation; the CHGIS data itself is not redistributed. Seats missing from CHGIS (Tan, Shun, Wei; Ji from the county layer) were placed from modern towns.
+- **Reference atlas:** Tan Qixiang, ed., *Zhongguo lishi ditu ji* (The Historical Atlas of China), vol. 6, Song, Liao, Jin (1982). No digital copy of its boundaries was available, so the Liao-Song border (about 1005) is a simplified line drawn through border-prefecture seats and labeled approximate; the Ming-era Great Wall line and the passes are for orientation only.
+- **Content:** the Yan and Yun prefectures around Youzhou (modern Beijing) and Yunzhou (Datong), ceded by Later Jin to Liao in 936 to 938; Ying and Mo marked as retaken by Song in 959; Kaifeng; faint modern borders.
+- **License/status:** Original course graphic. 1000 x 1080, WebP q82. Confirmed 2026-12-09 (pt795u): this WebP is drawn from coordinate data (Natural Earth and CHGIS points), not AI-generated. The deck links the file; the base64 variant built earlier was the same bytes, was not used (house standard forbids base64), and has been deleted.
+
+## `chapter-08/images/ch08-lec1/HIST270_ch08_lec1_L_map_jurchens_1115_plotted_FA26.webp`
+
+- **Deck / slide:** HIST 270 Ch08 Lec1 FA26 rebuild, slide L (`jurchens`). Replaces the Map 8.1 detail of the Jurchens (`..._10_map81_detail_jurchens_northeast_revFA26.webp`), which no longer appears in the deck.
+- **Source:** Plotted in code for this course, 2026-12-09, from Natural Earth (public domain) and CHGIS V6 point data for Beijing and Liaoyang; Huining and Kaegyong placed from modern locations. The Jurchen zone is an approximate shaded region, not a surveyed boundary; the Liao-Song line is the same simplified line as slide F. Reference: Tan Qixiang, *Zhongguo lishi ditu ji*, vol. 6 (1982).
+- **License/status:** Original course graphic. 1400 x 1125, WebP q82.
+
+## `chapter-08/images/ch08-lec1/HIST270_ch08_lec1_03a_song_taizu_portrait_npm_revFA26.webp` (provenance added 2026-12-09)
+
+- **Deck / slide:** HIST 270 Ch08 Lec1 FA26 rebuild, slide D (`chenqiao`), Study Buddy notes only (moved off the slide face 2026-12-09, pt795u)
+- **Image/object title:** *Seated Portrait of Song Taizu* (Song Taizu zuoxiang, zhou), hanging scroll, ink and colors on silk, 191 x 169.7 cm (mounted 357 x 204.2 cm). National Palace Museum, Taipei, catalog Zhonghua 000302 (Nanxun Hall collection, Qing imperial storehouse; remounted 1748).
+- **Creator/artist and date:** Anonymous; the museum gives only "Song." No signature or seal; the label on the chair arm was probably added at the Qing remounting. Song painting records name Wang Ai, Mou Gu, and the monk Daohui as painters of Taizu's likeness, but no surviving work can be matched, and the museum says it cannot tell whether this portrait is related to any of them.
+- **Reading:** a Song court portrait (not a later invention), but not a portrait from life as far as anyone can show; hanging portraits of this kind served the imperial ancestral cult, so it was most likely made after Taizu's death in 976 and idealized. The caption (now in the slide's Study Buddy notes, since 2026-12-09, pt795u) says "Song court portrait, probably made after his death."
+- **License/status:** National Palace Museum open data (public domain dedication, CC0), via Wikimedia Commons.
+- **Sources:** NPM Open Data catalog entry (digitalarchive.npm.gov.tw, item 1864); National Cultural Memory Bank entry for the same object.
+
+## `public/images/Professors_Chalkboard_Note.webp`
+
+- **Used on:** Ch08 Lec1 slide L (`jurchens`), as the `.prof-note` fragment (reusable class, see the deck's CSS comment).
+- **Source:** Steven's own image `Professors_Chalkboard_Note.png` (Victus, public/images), converted to WebP (quality 92, 793 x 1983, no transparency in the original) and saved beside it; the PNG is unchanged.
+- **License/status:** Original course material.
