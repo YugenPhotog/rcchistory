@@ -3793,3 +3793,68 @@ None. All nine manifest items now have selected images and documented reuse term
 - **Used on:** Ch08 Lec1 slide L (`jurchens`), as the `.prof-note` fragment (reusable class, see the deck's CSS comment).
 - **Source:** Steven's own image `Professors_Chalkboard_Note.png` (Victus, public/images), converted to WebP (quality 92, 793 x 1983, no transparency in the original) and saved beside it; the PNG is unchanged.
 - **License/status:** Original course material.
+
+## `chapter-08/images/ch08-lec2/HIST270_ch08_lec2_O_quanzhou_ship_hull_meckleychina_ccby20.webp`
+
+- **Requested filename:** `HIST270_ch08_lec2_O_quanzhou_ship_hull_meckleychina_ccby20.webp`
+- **Deck / slide:** HIST 270 Ch08 Lec2 FA26 rebuild, slide O (the Quanzhou shipwreck)
+- **Source website:** https://commons.wikimedia.org/wiki/File:Song_Dynasty_Ancient_Ship_of_Quanzhou_Bay_20061229.jpg
+- **Image/object title:** Song Dynasty Ancient Ship of Quanzhou Bay
+- **Creator/artist:** meckleychina (Flickr)
+- **Date/period:** Photo 2006-12-29; the ship sank in the 1270s
+- **License/status:** CC BY 2.0
+- **Attribution:** Photo by meckleychina (Flickr), CC BY 2.0, via Wikimedia Commons
+- **Notes:** 1024 × 757, WebP q85, uncropped. The surviving lower hull with its bulkhead compartments, in the Quanzhou maritime museum.
+
+## `chapter-08/images/ch08-lec2/HIST270_ch08_lec2_AQ_nongshu_water_bellows_1313_pd.webp`
+
+- **Deck / slide:** HIST 270 Ch08 Lec2 FA26 rebuild, slide AQ (Pierian Spring enrichment, `water-bellows`)
+- **Source website:** https://commons.wikimedia.org/wiki/File:Yuan_Dynasty_-_waterwheels_and_smelting.png
+- **Image/object title:** Water-powered bellows for iron smelting, from Wang Zhen, *Nongshu* (Treatise on Agriculture)
+- **Creator/artist:** Wang Zhen (woodblock illustration)
+- **Date/period:** 1313
+- **License/status:** Public domain (per Wikimedia Commons)
+- **Attribution:** Wang Zhen, *Nongshu* (1313), public domain, via Wikimedia Commons
+
+## `chapter-08/images/ch08-lec2/HIST270_ch08_lec2_AR_lisong_west_lake_detail_pd.webp`
+
+- **Deck / slide:** HIST 270 Ch08 Lec2 FA26 rebuild, slide AR (Pierian Spring enrichment, `schools-temples`)
+- **Source website:** https://commons.wikimedia.org/wiki/File:李嵩_西湖图卷.jpg
+- **Image/object title:** *West Lake* (handscroll), left-side detail with Leifeng Pagoda
+- **Creator/artist:** Li Song (attributed)
+- **Date/period:** Southern Song, about 1200; Shanghai Museum
+- **License/status:** Public domain (per Wikimedia Commons)
+- **Attribution:** Li Song (attrib.), *West Lake*, Shanghai Museum, public domain, via Wikimedia Commons
+
+## `chapter-08/images/ch08-lec2/` (Ch08 Lec2 course maps plotted in code, FA26)
+
+- **Deck / slide:** HIST 270 Ch08 Lec2 FA26 rebuild, slides B and AO
+- **Source website:** Made for this deck from Natural Earth (public domain) and CHGIS V6 data
+- **License/status:** Original teaching graphics for this course
+- **Notes:** `HIST270_ch08_lec2_B_map_southern_song_jin_xia_ca1200_plotted_FA26.webp` (Southern Song, Jin, and Xia about 1200; replaces the Map 8.2 copy that repeated Ch08 Lec1 slide Q) and `HIST270_ch08_lec2_AO_map_trade_network_ca1100_plotted_FA26.webp` (Song trade network about 1100). Borders are approximate, as the map notes say.
+
+## `chapter-08/images/ch08-lec2/` (Ch08 Lec2 AI images, FA26 rebuild)
+
+- **Deck / slide:** HIST 270 Ch08 Lec2 FA26 rebuild (slides A, Y, E, F, AB, G, H, AE, M, N, AI, P, K, AP)
+- **Source website:** Made for this deck (not historical paintings or photographs)
+- **Creator/artist:** AI-generated illustrations made for HIST 270 Study Buddy decks
+- **License/status:** Original teaching graphics for this course
+- **Attribution:** AI-generated interpretations in the Chapter 8 Northern Song handscroll style; not historical sources.
+- **Notes:** Steven approved all AI images on 2026-12-10. The 13 from the image briefs (`ch08_lec2_image_briefs.md`) replaced `*_songscroll_PENDING.webp` placeholders of the same slide letter; AP is a new enrichment scene. All are 1280 px wide, WebP q80. The version number in each file name is the generation pass used: A was regenerated because v1 painted a title inscription and seal into the title area, and Y because v1 drew the chain pump as a ladder. Any Chinese-looking characters in the images are decorative.
+
+| File | Slide | Subject |
+|---|---|---|
+| `HIST270_ch08_lec2_A_songscroll_v2_20261210.webp` | A (title) | A Song river port about 1100, with seagoing junks heading out to sea |
+| `HIST270_ch08_lec2_Y_songscroll_v2_20261210.webp` | Y (segment opener) | Wet-rice country on the lower Yangzi about 1050, with a treadle chain pump |
+| `HIST270_ch08_lec2_E_songscroll_v1_20261210.webp` | E | A rural market about 1080: tea from the hills traded for lowland rice |
+| `HIST270_ch08_lec2_F_songscroll_v1_20261210.webp` | F | A busy Yangzi River wharf about 1100 |
+| `HIST270_ch08_lec2_AB_songscroll_v1_20261210.webp` | AB (segment opener) | Kaifeng's commercial streets after dark, after 1063 |
+| `HIST270_ch08_lec2_G_songscroll_v1_20261210.webp` | G | A deposit shop: strings of coins exchanged for a paper certificate |
+| `HIST270_ch08_lec2_H_songscroll_v1_20261210.webp` | H | A Song ironworks about 1078 with water-driven bellows |
+| `HIST270_ch08_lec2_AE_songscroll_v1_20261210.webp` | AE (segment opener) | The harbor of Quanzhou about 1200 |
+| `HIST270_ch08_lec2_M_songscroll_v1_20261210.webp` | M | A large oceangoing junk at sea about 1150, with sounding line and compass |
+| `HIST270_ch08_lec2_N_songscroll_v1_20261210.webp` | N | Coastal investors buying shares in a trading voyage about 1150 |
+| `HIST270_ch08_lec2_AI_songscroll_v1_20261210.webp` | AI (segment opener) | Hangzhou's main street and canal about 1200 |
+| `HIST270_ch08_lec2_P_songscroll_v1_20261210.webp` | P | Hangzhou's entertainment quarter and a fire station about 1235 |
+| `HIST270_ch08_lec2_K_songscroll_v1_20261210.webp` | K | A supervised Song-Liao border market about 1050 |
+| `HIST270_ch08_lec2_AP_songscroll_v1_20261210.webp` | AP (enrichment) | The Quanzhou maritime trade office in 1225, with foreign merchants showing pepper, ivory, pearls, and incense woods |
