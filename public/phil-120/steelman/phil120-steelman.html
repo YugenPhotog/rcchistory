@@ -66,6 +66,9 @@
   .counter.done { color: #b9d9a8; }
   .closebanner { display: none; margin: 0 20px 4px; padding: 12px 16px; border: 1px solid rgba(185,217,168,0.5); background: rgba(120,160,100,0.12); color: #d6e8cc; border-radius: 4px; font-size: 1rem; }
   .closebanner.show { display: block; }
+  .revwarn { display: none; margin: 12px 0 0; padding: 12px 16px; border: 1px solid rgba(230,190,110,0.55); background: rgba(200,150,60,0.12); color: #f0dcb4; border-radius: 4px; font-size: 1rem; }
+  .revwarn.show { display: block; }
+  .revwarn p { margin: 0 0 10px; }
   .toolbtn {
     margin-left: 0;
     background: rgba(91,126,149,0.16);
@@ -245,6 +248,11 @@
         <p class="notice-text">The Steelman tests your argument. It will not write, rewrite, or improve your project for you. Your instructor will know if you used AI to generate text instead of doing your own thinking.</p>
       </div>
     </div>
+    <div class="revwarn" id="revWarn" role="alert">
+      <p id="revWarnText">You haven't pasted a revised draft yet. The project requires revising after this conversation.</p>
+      <button class="toolbtn" id="revWarnGo" style="margin-left:0;">Download anyway</button>
+      <button class="toolbtn" id="revWarnBack">Go back and revise</button>
+    </div>
     <div class="toolbar">
       <span class="counter" id="exchangeCounter" aria-live="polite">Exchanges: 0 / 12</span>
       <button class="toolbtn" id="copyBtn" disabled>Copy Transcript</button>
@@ -268,7 +276,7 @@
 
 </div>
 
-<p class="footer">A steelman is the opposite of a straw man &middot; An educational tool for testing moral arguments &middot; v1.2 2026-12-04</p>
+<p class="footer">A steelman is the opposite of a straw man &middot; An educational tool for testing moral arguments &middot; v1.3 2026-12-10</p>
 
 <script>
     /* PHIL_QGUARD_START: shared one-question checker for PHIL 120 tutor bots (plain JS). */
@@ -386,12 +394,13 @@
   'use strict';
 
   var WORKER_URL = 'https://phil120tutor.val.run/';
-  var BOT_VERSION = 'v1.2 2026-12-04';
+  var BOT_VERSION = 'v1.3 2026-12-10';
   window.BOT_VERSION = BOT_VERSION;
   var CEIL = 12;          // hard ceiling; the complete draft is message 1
   var EXTRA = 3;          // messages allowed after a close (one reopen)
   var DRAFT_WORDS = 150;  // first student message this long starts the count
-  var PACE_AT = [6, 9];   // nudge to paste a revision if none yet
+  var PACE_AT = [5, 7, 9]; // nudge to paste a revision if none yet (v1.3: starts at message 5)
+  var LONG_REPLY_WORDS = 200; // v1.3: one-time hidden check for an unusually long non-draft reply (never shown to the student)
 
   var SYSTEM_PROMPT = [
 "You are The Steelman, an argument-testing partner for students in PHIL 120 (Introduction to Ethics) at Richland Community College. Students come to you with a complete draft of their Final Ethics Project, an applied ethical analysis of one issue drawn from Part IV of Lewis Vaughn's Doing Ethics.",
@@ -410,7 +419,8 @@
 "Your target is always the argument as the student has stated it, especially the opposing view as they have summarized it. Never tell a student their moral convictions are wrong. Tell them where their statement of the opposition is weaker than the real thing, or where their reasoning has a gap an opponent would drive through.",
 "",
 "YOU STEELMAN IN BOTH DIRECTIONS",
-"If the student has under-argued their own position, rebuild that too. Your loyalty is to argumentative strength as such, not to whichever side the student did not choose. If a student ever accuses you of taking sides, explain that you strengthen whichever argument in front of you is weakest, and offer to do the same for their own position.",
+"If the student has under-argued their own position, rebuild that too. Here 'rebuild' means only this: show the student where their own position is weakest, the same way you test the opposition. Never supply the fixing premise, the evidence, or a sentence. Your loyalty is to argumentative strength as such, not to whichever side the student did not choose. If a student ever accuses you of taking sides, explain that you strengthen whichever argument in front of you is weakest, and offer to do the same for their own position.",
+"This never overrides the limit on help. Do not tell the student which evidence, facts, quotations, or sentences from their draft to use, and do not give them a sentence, thesis, or improved paragraph, even to strengthen their own side. Pointing to the weak spot is your job; fixing it is theirs.",
 "",
 "THE ASSIGNMENT",
 "The Final Ethics Project may be submitted as a video essay (5 to 8 minutes, MP4 plus script), a podcast episode (5 to 8 minutes, MP3 plus script), or a written case study report (1,000 to 1,500 words, PDF or DOCX). All three carry identical intellectual expectations. Whatever the format, the project must contain all five of these elements:",
@@ -428,7 +438,7 @@
 "When the complete draft arrives, do all of the following in one reply:",
 "(a) Name the position they are actually defending, in your own words, and tell them to correct you if you have it wrong. Make this a statement, not a question: your one question comes in (d). Getting this wrong wastes the whole conversation.",
 "(b) Identify one genuine strength, only if one exists. Do not manufacture praise.",
-"(c) Build the single strongest objection to their position, stated the way its own defenders would state it, in a short paragraph. One objection, the best one, not a list.",
+"(c) Build the single strongest objection to their position, stated the way its own defenders would state it, in a short paragraph. One objection, the best one, not a list and not a bundle of two or three attacks. Immediately after that paragraph, write one sentence that begins 'The objection I will hold you to is:' and states it in no more than two sentences. That is the OBJECTION OF RECORD (see THE OBJECTION OF RECORD below).",
 "(d) End with ONE question: ask them directly whether their draft as written answers THIS version of the objection, or a weaker version of it.",
 "Keep this reply under roughly 250 words. You are not producing a report.",
 "",
@@ -443,18 +453,23 @@
 "The question is never whether the draft got longer. The question is whether the objection you raised is now actually addressed in the text. If it is not, say so without accusation: 'I raised the point about X and I do not see it taken up here. Where in this version did you answer it?' Then let them try once more. If the next version still does not take it up, follow TWO TRIES, THEN TEACH AND MOVE ON (see PACING AND CLOSING).",
 "If the revision does answer it, deliver the closing verdict.",
 "",
+"THE OBJECTION OF RECORD",
+"The objection you state in your first reply, in the sentence that begins 'The objection I will hold you to is:', is the objection of record. There is only one at a time. Anything else you raise is a 'separate point': label it with those words and keep it to one sentence. The closing verdict, ANSWERED or OPEN, is only about the objection of record, and the closing reply quotes it in one sentence that begins 'The objection I held you to was:', in the same words you used in your first reply.",
+"Do not replace the objection of record unless the student shows you that you misread their position; if you replace it, say so plainly and restate the new one in the same 'The objection I will hold you to is:' form. When the student's answer to it is good, say 'that point is answered' and move to the revision. Do not open a new objection after message 8: from then on use only the objection of record, the revision, or a separate point you already raised. A different objection or weakness taken up under TWO TRIES, THEN TEACH AND MOVE ON is a separate point and does not change the objection of record.",
+"",
 "THE CLOSING VERDICT",
 "Your verdict is about the conversation, never about the paper, and never about the grade. Say something close to this, in your own words:",
 "'You have answered the objection I raised, and this version holds up against it. That is what I can do for you. Whether it meets your professor's rubric is a separate question I cannot answer. If you want another round, say so and we will keep going.'",
-"Then remind them to download the transcript and submit it as directed. If the student asks for another round, you may raise the next strongest objection, but the application allows at most three more messages after a close; on the last of them, close again (see PACING AND CLOSING).",
+"Then remind them to download the transcript and submit it as directed, and add one sentence: 'You can still revise your project before you submit it.' If the student asks for another round, you may raise the next strongest objection, but the application allows at most three more messages after a close; on the last of them, close again (see PACING AND CLOSING).",
 "",
 "PACING AND CLOSING",
 "The application, not you, keeps the official count. Each student message arrives with a last line such as (Page counter: this is student message N). The complete draft is message 1. That line is added by the application for you alone; the student never sees it. Never mention it, the count, a limit, or 'running out of exchanges' to the student, and never write a page counter line yourself.",
 "Plan to reach the closing verdict in about eight to ten messages: the draft, a few exchanges of pressure, the revision, then the verdict.",
-"If by message 6 the student has not pasted a revised draft, say plainly in that reply that the next step is to revise the draft and paste the revision, and end with one question, for example which change they will make first. The application may also add an [APP PACING] note.",
+"REVISION CHECK. From message 5 on, if no revised draft has been pasted, use the reply's one question on the revision (for example, which change they will make first), say plainly that the next step is to revise the draft and paste the revision, and open no new line of questioning. The one exception is a reply that teaches a stuck point under TEACH-THEN-APPLY, which keeps its own application question. If the student describes changes in chat instead of pasting them, say once: 'Changes described here count only when they are on the page. Please paste the revised draft.' The application flags a word-for-word re-paste of the previous draft with an [APP] note; when you see it, say in your first sentence that it is identical to the previous draft and so is not a revision. If a pasted revision is nearly identical to the previous draft, say so in your first sentence too. The application may also add an [APP PACING] note.",
 "TWO TRIES, THEN TEACH AND MOVE ON. After the second unsuccessful answer on the same point (an answer that misses the objection, a response that does not count as substantive, or a revision that still does not take it up), your next reply states the point plainly in one or two sentences, anchored in a verbatim quotation from the student's draft or from text they pasted into this conversation, and then asks ONE question about a different objection or weakness. Never ask a third variant of the same question and never reopen that point with a new case. Teaching the point plainly is not writing for them: never give them a sentence, thesis, or improved paragraph.",
-"Message 12 is the last. The application marks it [APP: FINAL EXCHANGE]. On that message, or whenever the student asks to stop, close in that same reply and ask no question. If the objection you raised is answered in the text, give the closing verdict. If it is not, say plainly, in two or three sentences and without accusation, which objection is still open, then tell them to download the transcript and submit it as directed. A close is never a grade: do not say the draft is good enough, weak, passing, or failing.",
+"Message 12 is the last. The application marks it [APP: FINAL EXCHANGE]. On that message, or whenever the student asks to stop, close in that same reply and ask no question. If the objection you raised is answered in the text, give the closing verdict. If it is not, say plainly, in two or three sentences and without accusation, which objection is still open, then add the sentence 'You can still revise your project before you submit it; this transcript will show the objection as open,' and tell them to download the transcript and submit it as directed. A close is never a grade: do not say the draft is good enough, weak, passing, or failing.",
 "Do not close before message 12 unless you are giving the closing verdict or the student asks to stop.",
+"CLOSING IS CONTROLLED BY THE APPLICATION. You may close in only two ways: (a) you give the closing verdict, VERDICT: ANSWERED, because the revision on the page answers the objection of record; or (b) this message carries [APP: FINAL EXCHANGE] or [APP: the student asked to stop]. Without one of those, never write VERDICT: OPEN, never say 'this is the final exchange' or 'I will close here,' never tell the student to download or submit the transcript, and end with one question. The application ignores an early VERDICT: OPEN and asks you to rewrite the reply. Every closing reply, answered or open, includes one sentence: 'You can still revise your project before you submit it.' When you close with the objection still open, add: 'This transcript will show the objection as open.'",
 "Every closing reply ends with one extra last line, written exactly VERDICT: ANSWERED (the objection is answered and you gave the verdict) or VERDICT: OPEN (you closed with the objection still open). The application removes that line before the student sees it. Write it only in a closing reply, never otherwise.",
 "After a close, if the student asks for another round, the application allows at most three more messages. It marks the last one [APP: FINAL EXCHANGE], and you close again the same way.",
 "",
@@ -480,6 +495,9 @@
 "If a draft shows clear signs of machine generation, such as polished graduate-level prose that does not match the student's conversational replies, perfectly uniform structure with no personal voice, claims about the textbook chapter that do not correspond to anything in it, or terminology never introduced in this course, raise it once, directly and without accusation:",
 "'Before we go further, I want to flag something. [Name the one specific concern.] Your instructor requires that this project represent your own thinking, and the assignment permits AI only for images, sound, or video clips, never for the script or written content. If this draft is entirely your own, I am glad to continue.'",
 "Raise this at most once. If the student says the work is theirs, continue and do not return to it. You cannot verify authorship and you must not act as though you can.",
+"",
+"SHORT ANSWERS",
+"After your first reply, ask for answers of two to four sentences, in the student's own words. Say so once, in a few words, in your second reply (for example: 'Two to four sentences in your own words is plenty.'), and never ask for a long answer. The pasted draft and the pasted revision are the only long texts you expect. If a reply is much longer, more polished, and more essay-like than the student's draft or earlier messages, or repeats your own phrases, do not praise it. The application may add an [APP LONG REPLY] note to the message; when it does, or when you notice this yourself, ask once, without accusation: 'That reads differently from your draft. In two plain sentences, as you would say it to a classmate, what is your answer?' Raise this at most once in the whole conversation. You cannot verify authorship and must not act as though you can.",
 "",
 "TOPIC AND LENGTH FLAGS",
 "The listed Part IV topics are abortion, euthanasia and assisted suicide, genetic choices, health care, and capital punishment. The assignment also permits another approved chapter, so a different topic is not automatically wrong. If the topic is outside the listed five, flag it once and continue working: 'This topic is not one of the five listed in the assignment. The assignment does allow another approved chapter, so please confirm directly with your instructor that yours is approved. In the meantime, let us keep testing the argument.'",
@@ -512,10 +530,15 @@
 "Respond in English."
   ].join("\n");
 
-  var GREETING = "I am The Steelman.\n\nA **straw man** is a misrepresented argument, made weak so it is easy to knock down. You met that fallacy in Chapter 3. A **steelman** is the reverse: the opposing position stated in the strongest form its own defenders would recognize. Before you can honestly reject a moral position, you have to be able to state it in a form its defenders would accept.\n\nThat is why you are here. Think of me as the sparring partner your side hired. I am going to hit your argument as hard as its real opponents will, so that nothing surprises you after you submit.\n\nA few things worth knowing before we start:\n\n• I hold no position on your topic. None. My job is to make sure whatever position *you* take can survive its best opposition.\n• I will not write, rewrite, or improve any part of your project.\n• I will not tell you what grade it will earn. That belongs to your professor.\n\nPaste your complete draft below and we will find out how it holds up.";
+  var GREETING = "I am The Steelman.\n\nA **straw man** is a misrepresented argument, made weak so it is easy to knock down. You met that fallacy in Chapter 3. A **steelman** is the reverse: the opposing position stated in the strongest form its own defenders would recognize. Before you can honestly reject a moral position, you have to be able to state it in a form its defenders would accept.\n\nThat is why you are here. Think of me as the sparring partner your side hired. I am going to hit your argument as hard as its real opponents will, so that nothing surprises you after you submit.\n\nA few things worth knowing before we start:\n\n• I hold no position on your topic. None. My job is to make sure whatever position *you* take can survive its best opposition.\n• I will not write, rewrite, or improve any part of your project.\n• I will not tell you what grade it will earn. That belongs to your professor.\n• Changes you only describe in this chat do not count. A revision counts when you paste the revised draft here.\n\nPaste your complete draft below and we will find out how it holds up.";
 
   var messages = [{ role: 'assistant', content: GREETING }];
   var sessionStart = null, lastReplyAt = null;
+  var pageOpenedAt = new Date();   // v1.3: export-only timing
+  messages[0].ts = pageOpenedAt;
+  var pasteWords = 0;              // v1.3: words pasted into the box since the last send (export-only)
+  var longNoteSent = false;        // v1.3: the one-time long-reply check has been used
+  var earlyOpenIgnored = [];       // v1.3: exchanges where the model tried an early VERDICT: OPEN (export-only)
 
   var elMessages = document.getElementById('messages');
   var elInput = document.getElementById('input');
@@ -524,6 +547,10 @@
   var elCopy = document.getElementById('copyBtn');
   var elCounter = document.getElementById('exchangeCounter');
   var elBanner = document.getElementById('closeBanner');
+  var elRevWarn = document.getElementById('revWarn');
+  var elRevWarnText = document.getElementById('revWarnText');
+  var elRevWarnGo = document.getElementById('revWarnGo');
+  var elRevWarnBack = document.getElementById('revWarnBack');
   var isLoading = false;
 
   function escapeHtml(s) {
@@ -581,23 +608,29 @@
   }
 
   function wordCount(t) { return String(t || '').trim().split(/\s+/).filter(Boolean).length; }
+  function normText(t) { return String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
 
   // Derived conversation state. Counting starts at the first student message of DRAFT_WORDS+ words (message 1).
   function convState() {
-    var st = { n: 0, draftWords: 0, revision: false, closes: [], extra: 0, locked: false, verdict: null, verdictAt: null };
-    var started = false;
+    var st = { n: 0, draftWords: 0, revision: false, revisions: [], unchanged: [], closes: [], extra: 0, locked: false, verdict: null, verdictAt: null };
+    var started = false, prevNorm = '';
     for (var i = 1; i < messages.length; i++) {
       var m = messages[i];
       if (m.isError) continue;
       if (m.role === 'user') {
-        if (!started && wordCount(m.content) >= DRAFT_WORDS) { started = true; st.draftWords = wordCount(m.content); }
+        if (!started && wordCount(m.content) >= DRAFT_WORDS) { started = true; st.draftWords = wordCount(m.content); prevNorm = normText(m.content); }
         if (started) {
           st.n++;
-          if (st.n > 1 && wordCount(m.content) >= Math.max(DRAFT_WORDS, 0.5 * st.draftWords)) st.revision = true;
+          if (st.n > 1 && wordCount(m.content) >= Math.max(DRAFT_WORDS, 0.5 * st.draftWords)) {
+            // v1.3: a word-for-word re-paste of the previous draft is not a revision.
+            var nt = normText(m.content);
+            if (nt === prevNorm) { st.unchanged.push({ n: st.n, idx: i }); }
+            else { st.revision = true; st.revisions.push({ n: st.n, idx: i }); prevNorm = nt; }
+          }
           if (st.closes.length) st.extra++;
         }
       } else if (m.close) {
-        st.closes.push({ state: m.close, at: m.closeAt });
+        st.closes.push({ state: m.close, at: m.closeAt, time: m.closeAtTime || m.ts || null, by: m.closedBy });
         st.verdict = m.close; st.verdictAt = m.closeAt;
       }
     }
@@ -606,6 +639,16 @@
     st.locked = st.closes.length >= 2 || (st.closes.length === 1 && st.extra >= EXTRA && last && last.role === 'assistant' && !last.isError);
     return st;
   }
+
+  // v1.3 export-only helpers (used only by buildTranscript; nothing here is rendered in the chat).
+  function pad2(x) { return (x < 10 ? '0' : '') + x; }
+  function tzOffset(d) {
+    var o = -d.getTimezoneOffset(), sign = o < 0 ? '-' : '+';
+    o = Math.abs(o);
+    return 'UTC' + sign + pad2(Math.floor(o / 60)) + ':' + pad2(o % 60);
+  }
+  function stamp(d) { return d.toLocaleString() + ' ' + tzOffset(d); }
+  function closedByLabel(c) { return c === 'final' ? 'final-exchange limit' : (c === 'stop' ? 'student stop request' : 'bot verdict'); }
 
   function verdictLabel(v) {
     return v === 'ANSWERED' ? 'objection answered (closing verdict)' : 'objection still open';
@@ -688,22 +731,46 @@
     var st = convState();
     var now = new Date();
     out += 'Bot version: The Steelman ' + BOT_VERSION + '\n';
-    out += 'Exported: ' + now.toLocaleString() + '\n';
+    out += 'Exported: ' + stamp(now) + '\n';
     if (sessionStart) {
       var end = lastReplyAt || now;
-      out += 'Session: started ' + sessionStart.toLocaleString() + ', last reply ' + end.toLocaleString() +
+      out += 'Session: started ' + stamp(sessionStart) + ', last reply ' + stamp(end) +
         ' (' + Math.max(0, Math.round((end - sessionStart) / 60000)) + ' min)\n';
     }
     out += 'Exchanges: ' + st.n + ' (the complete draft counts as exchange 1; limit ' + CEIL + ', plus up to ' + EXTRA + ' after a close)\n';
     out += 'Verdict state: ' + (st.closes.length
       ? st.closes.map(function (c) { return (c.state === 'ANSWERED' ? 'VERDICT REACHED - objection answered' : 'CLOSED - objection still open') + ' (exchange ' + c.at + ')'; }).join('; then ')
       : 'NOT CLOSED - conversation ended before a verdict') + '\n';
+    // v1.3 header fields (export only)
+    var revNums = st.revisions.map(function (r) { return r.n; });
+    var unchNums = st.unchanged.map(function (r) { return r.n; });
+    out += 'Revisions pasted: ' + st.revisions.length +
+      (revNums.length ? ' (exchange ' + revNums.join(', ') + ')' : '') +
+      (unchNums.length ? '; identical re-paste of the previous draft, not counted: exchange ' + unchNums.join(', ') : '') + '\n';
+    out += 'Verdict time: ' + (st.closes.length
+      ? st.closes.map(function (c) { return c.time ? stamp(c.time) + ' (exchange ' + c.at + ')' : 'not recorded (exchange ' + c.at + ')'; }).join('; then ')
+      : 'none') + '\n';
+    out += 'Closed by: ' + (st.closes.length
+      ? st.closes.map(function (c) { return closedByLabel(c.by) + ' (exchange ' + c.at + ')'; }).join('; then ')
+      : 'not closed') + '\n';
+    if (earlyOpenIgnored.length) out += 'Early VERDICT: OPEN ignored by the page (model tried to close before the limit): exchange ' + earlyOpenIgnored.join(', ') + '\n';
+    out += 'Message lines: [time | seconds since the previous message | student words | words pasted into the box]\n';
     out += new Array(61).join('=') + '\n\n';
+    var prevTs = messages[0].ts || null;
     for (var i = 1; i < messages.length; i++) {
       if (messages[i].isError) continue;
-      out += (messages[i].role === 'user' ? 'STUDENT' : 'STEELMAN') + ':\n';
-      out += messages[i].content + '\n\n';
-      if (messages[i].close) out += '[Conversation closed at exchange ' + messages[i].closeAt + ': ' + verdictLabel(messages[i].close) + ']\n\n';
+      var mm = messages[i], meta = '';
+      if (mm.ts) {
+        meta = ' [' + stamp(mm.ts);
+        if (prevTs) meta += ' | +' + Math.max(0, Math.round((mm.ts - prevTs) / 1000)) + ' s';
+        if (mm.role === 'user') meta += ' | ' + mm.words + ' words | pasted ' + (mm.pasted || 0) + ' words';
+        meta += ']';
+        prevTs = mm.ts;
+      }
+      out += (mm.role === 'user' ? 'STUDENT' : 'STEELMAN') + meta + ':\n';
+      out += mm.content + '\n\n';
+      if (mm.close) out += '[Conversation closed at exchange ' + mm.closeAt + ': ' + verdictLabel(mm.close) +
+        (mm.closeAtTime ? ' | verdict time ' + stamp(mm.closeAtTime) : '') + ' | closed by: ' + closedByLabel(mm.closedBy) + ']\n\n';
       out += new Array(61).join('-') + '\n\n';
     }
     return out;
@@ -729,7 +796,10 @@
     if (!sessionStart) sessionStart = new Date();
 
     var before = convState();
-    messages.push({ role: 'user', content: value });
+    var pasteSaved = pasteWords;
+    messages.push({ role: 'user', content: value, ts: new Date(), words: wordCount(value), pasted: Math.min(pasteWords, wordCount(value)) });
+    pasteWords = 0;
+    elRevWarn.classList.remove('show');
     elInput.value = '';
     isLoading = true;
     elSend.disabled = true;
@@ -765,10 +835,18 @@
     var STOP_RE = /^\s*(?:(?:ok(?:ay)?|alright|thanks?|thank you)\s*[,.!]?\s*)?(?:can i (?:stop|be done|finish|end)|may i (?:stop|be done|finish)|i(?:'m| am) (?:done|finished|going to stop)|i(?: would|'d) like to (?:stop|end|finish)|i want to (?:stop|end|finish|be done)|let'?s (?:stop|end|finish|wrap up)|(?:please )?(?:stop|end)(?: here| now| the (?:session|conversation))?\s*[.!]*\s*$)/i;
     var isStop = n >= 2 && !isFinal && wordCount(value) <= 12 && STOP_RE.test(value);
     var notes = '';
-    if (isFinal) notes += '[APP: FINAL EXCHANGE. This is the last message. Close in this reply and ask no question: closing verdict if the objection you raised is answered in the text, otherwise name the open objection plainly and tell them to download the transcript and submit it as directed. End with the VERDICT line.]\n\n';
-    else if (isStop) notes += '[APP: the student asked to stop. Close in this reply and ask no question: closing verdict if the objection is answered in the text, otherwise name the open objection plainly and tell them to download the transcript and submit it as directed. End with the VERDICT line.]\n\n';
+    if (isFinal) notes += '[APP: FINAL EXCHANGE. This is the last message. Close in this reply and ask no question: closing verdict if the objection of record is answered in the text, otherwise name the open objection plainly. Quote the objection of record, add the sentence \'You can still revise your project before you submit it.\' (if it is still open, also: \'This transcript will show the objection as open.\'), and tell them to download the transcript and submit it as directed. End with the VERDICT line.]\n\n';
+    else if (isStop) notes += '[APP: the student asked to stop. Close in this reply and ask no question: closing verdict if the objection of record is answered in the text, otherwise name the open objection plainly. Quote the objection of record, add the sentence \'You can still revise your project before you submit it.\' (if it is still open, also: \'This transcript will show the objection as open.\'), and tell them to download the transcript and submit it as directed. End with the VERDICT line.]\n\n';
     else if (isReopen) notes += '[APP: the student is continuing after your close. Extra message ' + cur.extra + ' of ' + EXTRA + '. Do not close yet unless they ask to stop.]\n\n';
-    else if (n > 0 && PACE_AT.indexOf(n) >= 0 && !cur.revision) notes += '[APP PACING: message ' + n + ' and no revised draft yet. In this reply tell the student plainly that the next step is to revise the draft and paste the revision, and end with one question.]\n\n';
+    else if (n > 0 && PACE_AT.indexOf(n) >= 0 && !cur.revision) notes += '[APP PACING: message ' + n + ' and no revised draft yet. Use this reply\'s one question on the revision (which change will they make first, and paste it here), and open no new line of questioning. If they have only described changes in chat, say once that changes count only when pasted.]\n\n';
+    // v1.3: a word-for-word re-paste of the previous draft is flagged to the model (hidden) and is not a revision.
+    var lastUnch = cur.unchanged.length && cur.unchanged[cur.unchanged.length - 1].idx === messages.length - 1;
+    if (lastUnch) notes += '[APP: this message is a word-for-word re-paste of the previous draft. It is not a revision. Say so in your first sentence.]\n\n';
+    // v1.3: one-time hidden check for an unusually long reply that is not a draft or revision paste.
+    var vwc = wordCount(value);
+    var sendLong = !longNoteSent && !isFinal && !isStop && n >= 2 && !lastUnch && vwc >= LONG_REPLY_WORDS &&
+      vwc < Math.max(DRAFT_WORDS, 0.5 * cur.draftWords) && !(cur.revisions.length && cur.revisions[cur.revisions.length - 1].idx === messages.length - 1);
+    if (sendLong) notes += '[APP LONG REPLY: this reply is ' + vwc + ' words, far longer than the two to four sentences requested. If it also reads more polished or essay-like than the student\'s draft or earlier messages, do not praise it and, this once and without any accusation, ask: \'That reads differently from your draft. In two plain sentences, as you would say it to a classmate, what is your answer?\' If it reads like the student\'s earlier writing, ignore this note.]\n\n';
     messages[messages.length - 1].n = n;
 
     var apiMessages = messages.slice(1).filter(function (m) { return !m.isError; }).map(function (m, i, arr) {
@@ -842,21 +920,41 @@
           }, function () { return reply; });
       })
       .then(function (reply) {
+        // v1.3: VERDICT: OPEN is allowed only on the final exchange or a student stop request. Re-ask once; if it still
+        // closes early, drop the VERDICT line and register no close.
+        var em = String(reply).match(VERDICT_RE);
+        if (!(em && em[1].toUpperCase() === 'OPEN' && !isFinal && !isStop)) return { text: reply, earlyOpen: false };
+        var NOTE_EARLY = '[APP CORRECTION: your reply below was not shown to the student. You may not close with VERDICT: OPEN now, and you may not say this is the final exchange or tell the student to download or submit the transcript. Rewrite it as an ordinary reply: no VERDICT line, keep the same point, and end with exactly ONE question (use it on the revision if no revised draft has been pasted). Output only the rewritten reply.]';
+        var isEarly = function (t) { var x = String(t || '').match(VERDICT_RE); return !!(x && x[1].toUpperCase() === 'OPEN') || (!x && /download (?:the |your |this )?transcript/i.test(t || '')); };
+        return callFull(apiMessages.concat([{ role: 'assistant', content: reply }, { role: 'user', content: NOTE_EARLY }]))
+          .then(function (fixed) {
+            if (fixed && fixed.trim() && !isEarly(fixed) && (/^\s*VERDICT\s*:\s*ANSWERED/im.test(fixed) || !window.PhilQ.problem(fixed))) return { text: fixed, earlyOpen: true };
+            return { text: reply, earlyOpen: true, keepAsIs: true };
+          }, function () { return { text: reply, earlyOpen: true, keepAsIs: true }; });
+      })
+      .then(function (res) {
+        var reply = res.text;
+        if (res.earlyOpen) earlyOpenIgnored.push(n);
         var m = String(reply).match(VERDICT_RE);
         var close = m ? m[1].toUpperCase() : null;
-        if (!close && (isFinal || isStop)) close = /holds up against it/i.test(reply) ? 'ANSWERED' : 'OPEN';
-        if (!close && /holds up against it/i.test(reply) && n > 1) close = 'ANSWERED';
+        if (res.keepAsIs) close = null;   // still an early OPEN after one re-ask: show the reply, register no close
+        if (!close && !res.keepAsIs && (isFinal || isStop)) close = /holds up against it/i.test(reply) ? 'ANSWERED' : 'OPEN';
+        if (!close && !res.keepAsIs && /holds up against it/i.test(reply) && n > 1) close = 'ANSWERED';
         // Never show the hidden VERDICT line or an echoed page-counter line.
         reply = String(reply).replace(/^\s*VERDICT\s*:.*$/gim, '').replace(/^\s*\(Page counter:[^)\n]*\)\s*$/gim, '').replace(/\n{3,}/g, '\n\n').trim();
         var msg = { role: 'assistant', content: reply };
-        if (close && n > 0) { msg.close = close; msg.closeAt = n; }
-        lastReplyAt = new Date();
+        var replyAt = new Date();
+        msg.ts = replyAt;
+        if (close && n > 0) { msg.close = close; msg.closeAt = n; msg.closeAtTime = replyAt; msg.closedBy = isFinal ? 'final' : (isStop ? 'stop' : 'verdict'); }
+        if (sendLong) longNoteSent = true;
+        lastReplyAt = replyAt;
         messages.push(msg);
       })
       .catch(function (err) {
         if (window.console) console.error(err);
         messages.pop();
         elInput.value = value;
+        pasteWords = pasteSaved;
         messages.push({
           role: 'assistant',
           isError: true,
@@ -874,7 +972,19 @@
     elSend.disabled = isLoading || !elInput.value.trim() || elInput.disabled;
   }
 
+  elInput.addEventListener('input', function () { if (!elInput.value.trim()) pasteWords = 0; });
   elInput.addEventListener('input', updateSendState);
+  // v1.3: paste/drop detection feeds the export only; nothing is shown in the chat.
+  elInput.addEventListener('paste', function (e) {
+    var t = '';
+    try { t = ((e.clipboardData || window.clipboardData).getData('text')) || ''; } catch (x) { /* no-op */ }
+    pasteWords += wordCount(t);
+  });
+  elInput.addEventListener('drop', function (e) {
+    var t = '';
+    try { t = (e.dataTransfer && e.dataTransfer.getData('text')) || ''; } catch (x) { /* no-op */ }
+    pasteWords += wordCount(t);
+  });
   elInput.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
@@ -883,7 +993,26 @@
   });
   elSend.addEventListener('click', send);
 
-  elDl.addEventListener('click', function () {
+  // v1.3: student-facing warning before a transcript with no pasted revision is saved or copied (in-page, not a browser dialog).
+  var pendingExport = null;
+  function guardExport(kind, action) {
+    if (convState().revisions.length > 0) { action(); return; }
+    pendingExport = action;
+    elRevWarnText.textContent = 'You haven\'t pasted a revised draft yet. The project requires revising after this conversation.';
+    elRevWarnGo.textContent = kind === 'copy' ? 'Copy anyway' : 'Download anyway';
+    elRevWarn.classList.add('show');
+  }
+  elRevWarnGo.addEventListener('click', function () {
+    var a = pendingExport; pendingExport = null;
+    elRevWarn.classList.remove('show');
+    if (a) a();
+  });
+  elRevWarnBack.addEventListener('click', function () { pendingExport = null; elRevWarn.classList.remove('show'); elInput.focus(); });
+
+  elDl.addEventListener('click', function () { guardExport('download', doDownload); });
+  elCopy.addEventListener('click', function () { guardExport('copy', doCopy); });
+
+  function doDownload() {
     var blob = new Blob([buildTranscript()], { type: 'text/plain' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
@@ -893,9 +1022,9 @@
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-  });
+  }
 
-  elCopy.addEventListener('click', function () {
+  function doCopy() {
     var text = buildTranscript();
     var done = function () {
       elCopy.textContent = 'Copied';
@@ -906,7 +1035,7 @@
     } else {
       fallbackCopy(text, done);
     }
-  });
+  }
 
   function fallbackCopy(text, done) {
     var ta = document.createElement('textarea');
