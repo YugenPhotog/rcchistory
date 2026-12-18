@@ -694,6 +694,21 @@
        SHARED VAL TOWN PROXY (Anthropic Messages API)
        ========================================================================= */
     const PROXY_URL = "https://phil120tutor.val.run/";
+    const BOT_VERSION = "Qianlong-Macartney v1.1 2026-12-18";
+    const LONG_REPLY_WORDS = 200; // one-time hidden nudge threshold (per room)
+    const LONG_REPLY_NOTE = '\n\n[APP LONG REPLY: the student\'s latest reply is unusually long. Ask once, without accusation: "In two plain sentences, as you would say it to a classmate, what is your answer?"]';
+
+    // Export-only helpers (Steelman v1.3 pattern). Nothing here is rendered in the chat UI or sent to the API.
+    function wordCount(t) { return String(t || "").trim().split(/\s+/).filter(Boolean).length; }
+    function pad2(x) { return (x < 10 ? "0" : "") + x; }
+    function tzOffset(d) {
+      let o = -d.getTimezoneOffset();
+      const sign = o < 0 ? "-" : "+";
+      o = Math.abs(o);
+      return "UTC" + sign + pad2(Math.floor(o / 60)) + ":" + pad2(o % 60);
+    }
+    function stamp(d) { return d.toLocaleString() + " " + tzOffset(d); }
+    function isoNow() { return new Date().toISOString(); }
     const MODEL_ID = "claude-sonnet-5-5";
     const MAX_TOKENS = 900;
 
@@ -747,18 +762,28 @@
     };
 
     function defaultState() {
+      const t0 = isoNow();
       return {
         studentName: "",
         activeView: "macartney",
+        sessionStart: t0,        // export-only
+        lastActivityAt: t0,      // export-only
         macartney: {
-          messages: [{ role: "assistant", content: OPENING.macartney }],
-          turns: 0
+          messages: [{ role: "assistant", content: OPENING.macartney, ts: t0 }],
+          turns: 0,
+          pasteWords: 0,
+          longReplyNudgeSent: false
         },
         qianlong: {
+          // Room 2's opening ts is set when Room 2 is first entered.
           messages: [{ role: "assistant", content: OPENING.qianlong }],
-          turns: 0
+          turns: 0,
+          pasteWords: 0,
+          longReplyNudgeSent: false,
+          enteredAt: null
         },
-        synthesis: ""
+        synthesis: "",
+        synthesisTelemetry: { pastedWords: 0, firstInputAt: null, lastInputAt: null }
       };
     }
 
@@ -777,6 +802,16 @@
           if (Array.isArray(msgs) && msgs[0] && msgs[0].role === "assistant") msgs[0].content = OPENING[p];
         });
         if (typeof parsed.synthesis !== "string") parsed.synthesis = "";
+        // Backfill export-only telemetry fields for sessions saved before v1.1.
+        if (!parsed.sessionStart) parsed.sessionStart = isoNow();
+        if (!parsed.lastActivityAt) parsed.lastActivityAt = parsed.sessionStart;
+        ["macartney", "qianlong"].forEach((p) => {
+          if (typeof parsed[p].pasteWords !== "number") parsed[p].pasteWords = 0;
+          if (typeof parsed[p].longReplyNudgeSent !== "boolean") parsed[p].longReplyNudgeSent = false;
+        });
+        if (parsed.macartney.messages[0] && !parsed.macartney.messages[0].ts) parsed.macartney.messages[0].ts = parsed.sessionStart;
+        if (typeof parsed.qianlong.enteredAt === "undefined") parsed.qianlong.enteredAt = null;
+        if (!parsed.synthesisTelemetry) parsed.synthesisTelemetry = { pastedWords: 0, firstInputAt: null, lastInputAt: null };
         return parsed;
       } catch {
         return defaultState();
@@ -876,7 +911,21 @@
       setTimeout(() => { live.textContent = text; }, 60);
     }
 
+    function touchActivity() {
+      state.lastActivityAt = isoNow();
+    }
+
+    // Records the moment Room 2 is first entered as the timestamp of Room 2's opening message.
+    function markRoom2Entered() {
+      const q = state.qianlong;
+      if (!q.enteredAt) {
+        q.enteredAt = isoNow();
+        if (q.messages[0] && q.messages[0].role === "assistant") q.messages[0].ts = q.enteredAt;
+      }
+    }
+
     function updateUI() {
+      if (state.activeView === "qianlong") markRoom2Entered();
       const mTurns = state.macartney.turns;
       const qTurns = state.qianlong.turns;
       const mDone = mTurns >= REQUIRED_TURNS;
@@ -1068,10 +1117,17 @@
       const nextTurnNum = state[persona].turns + 1;
       const outgoingMessages = [...state[persona].messages, { role: "user", content: text }];
 
+      // Export-only telemetry captured at send time.
+      const userTs = isoNow();
+      const userWords = wordCount(text);
+      const pasteSaved = state[persona].pasteWords || 0;
+      const userPasted = Math.min(pasteSaved, userWords);
+      const sendLongNudge = !state[persona].longReplyNudgeSent && userWords >= LONG_REPLY_WORDS;
+
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
       try {
-        const systemPrompt = buildSystemPrompt(persona, nextTurnNum);
+        const systemPrompt = buildSystemPrompt(persona, nextTurnNum) + (sendLongNudge ? LONG_REPLY_NOTE : "");
         const normalizedMessages = normalizeMessages(outgoingMessages);
         const resp = await fetch(PROXY_URL, {
           method: "POST",
@@ -1097,9 +1153,12 @@
 
         if (!reply) throw new Error("Empty reply from server");
 
-        state[persona].messages.push({ role: "user", content: text });
-        state[persona].messages.push({ role: "assistant", content: reply });
+        state[persona].messages.push({ role: "user", content: text, ts: userTs, words: userWords, pasted: userPasted });
+        state[persona].messages.push({ role: "assistant", content: reply, ts: isoNow() });
         state[persona].turns = nextTurnNum;
+        state[persona].pasteWords = 0;
+        if (sendLongNudge) state[persona].longReplyNudgeSent = true;
+        touchActivity();
         inputEl.value = "";
         saveState();
         updateUI();
@@ -1114,6 +1173,9 @@
           : "Could not reach the conversation server";
         errEl.textContent = detail + ". Your text is still in the box — please try again in a moment.";
         errEl.classList.remove("hidden");
+        // Restore paste count so a retried message keeps its pasted-word telemetry (Steelman v1.3 pattern).
+        state[persona].pasteWords = pasteSaved;
+        saveState();
       } finally {
         clearTimeout(timeoutId);
         loadingPersona = null;
@@ -1126,48 +1188,72 @@
       const name = state.studentName.trim() || "(Name not entered)";
       const now = new Date();
       const pad = (n) => String(n).padStart(2, "0");
-      const stamp = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()); // local date
+      const fileDate = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()); // local date
+      const start = state.sessionStart ? new Date(state.sessionStart) : now;
+      const end = state.lastActivityAt ? new Date(state.lastActivityAt) : now;
       const lines = [
         "======================================================================",
         "HIST 270: HISTORY OF CHINA — DOING HISTORY TRANSCRIPT",
         "Collision of Worldviews: Qianlong and Macartney, 1793",
         "======================================================================",
         "Student Name: " + name,
-        "Exported: " + now.toLocaleString(),
-        "",
-        "----------------------------------------------------------------------",
-        "ROOM 1: LORD GEORGE MACARTNEY (" + state.macartney.turns + " student exchanges)",
-        "----------------------------------------------------------------------",
+        "Bot version: " + BOT_VERSION,
+        "Exported: " + stamp(now),
+        "Session: started " + stamp(start) + ", last activity " + stamp(end) +
+          " (" + Math.max(0, Math.round((end - start) / 60000)) + " min)",
+        "Message lines: [time | seconds since the previous message | student words | words pasted into the box]",
         ""
       ];
-      state.macartney.messages.forEach((m) => {
-        const who = m.role === "assistant" ? "LORD MACARTNEY" : "STUDENT (" + name + ")";
-        lines.push("[" + who + "]");
-        lines.push(m.content);
-        lines.push("");
-      });
 
+      let prevTs = null;
+      const pushRoom = (persona, title) => {
+        lines.push("----------------------------------------------------------------------");
+        lines.push(title + " (" + state[persona].turns + " student exchanges)");
+        lines.push("----------------------------------------------------------------------");
+        lines.push("");
+        state[persona].messages.forEach((m) => {
+          let meta = "";
+          if (m.ts) {
+            const d = new Date(m.ts);
+            meta = " [" + stamp(d);
+            meta += " | +" + (prevTs ? Math.max(0, Math.round((d - prevTs) / 1000)) : 0) + " s";
+            if (m.role === "user") {
+              const w = typeof m.words === "number" ? m.words : wordCount(m.content);
+              meta += " | " + w + " words | pasted " + (m.pasted || 0) + " words";
+            }
+            meta += "]";
+            prevTs = d;
+          }
+          const who = m.role === "user"
+            ? "STUDENT"
+            : persona === "macartney" ? "LORD MACARTNEY" : "THE QIANLONG EMPEROR";
+          lines.push(who + meta + ":");
+          lines.push(m.content);
+          lines.push("");
+        });
+      };
+
+      pushRoom("macartney", "ROOM 1: LORD GEORGE MACARTNEY");
+      pushRoom("qianlong", "ROOM 2: THE QIANLONG EMPEROR");
+
+      const tel = state.synthesisTelemetry || {};
+      const synWords = wordCount(state.synthesis);
+      const synPasted = Math.min(tel.pastedWords || 0, synWords);
+      let synMeta;
+      if (tel.lastInputAt) {
+        const last = new Date(tel.lastInputAt);
+        const first = tel.firstInputAt ? new Date(tel.firstInputAt) : last;
+        synMeta = " [last edited " + stamp(last) +
+          " | editing span " + Math.max(0, Math.round((last - first) / 1000)) + " s" +
+          " | " + synWords + " words | pasted " + synPasted + " words]";
+      } else {
+        synMeta = " [last edited not recorded | editing span 0 s | " + synWords + " words | pasted " + synPasted + " words]";
+      }
       lines.push("----------------------------------------------------------------------");
-      lines.push("ROOM 2: THE QIANLONG EMPEROR (" + state.qianlong.turns + " student exchanges)");
+      lines.push("STEP 3: WORLDVIEW SYNTHESIS PARAGRAPH (" + synWords + " words, " + countSentences(state.synthesis) + " sentences)");
       lines.push("----------------------------------------------------------------------");
       lines.push("");
-      state.qianlong.messages.forEach((m) => {
-        const who = m.role === "assistant" ? "THE QIANLONG EMPEROR" : "STUDENT (" + name + ")";
-        lines.push("[" + who + "]");
-        lines.push(m.content);
-        lines.push("");
-      });
-
-      lines.push("----------------------------------------------------------------------");
-      lines.push(
-        "STEP 3: WORLDVIEW SYNTHESIS PARAGRAPH (" +
-          countWords(state.synthesis) +
-          " words, " +
-          countSentences(state.synthesis) +
-          " sentences)"
-      );
-      lines.push("----------------------------------------------------------------------");
-      lines.push("");
+      lines.push("WORLDVIEW SYNTHESIS" + synMeta + ":");
       lines.push(state.synthesis.trim());
       lines.push("");
       lines.push("======================================================================");
@@ -1177,7 +1263,7 @@
       const a = document.createElement("a");
       const safeName = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "student";
       a.href = url;
-      a.download = "hist270-ch16-qianlong-macartney-" + safeName + "-" + stamp + ".txt";
+      a.download = "hist270-ch16-qianlong-macartney-" + safeName + "-" + fileDate + ".txt";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -1193,14 +1279,37 @@
 
     document.getElementById("synthesisInput").addEventListener("input", (e) => {
       state.synthesis = e.target.value;
+      const tel = state.synthesisTelemetry;
+      if (!state.synthesis.trim()) {
+        tel.pastedWords = 0;
+      } else {
+        const t = isoNow();
+        if (!tel.firstInputAt) tel.firstInputAt = t;
+        tel.lastInputAt = t;
+        touchActivity();
+      }
       saveState();
       updateUI();
+    });
+    // Silent paste/drop tracking for the Step 3 synthesis (export-only).
+    document.getElementById("synthesisInput").addEventListener("paste", (e) => {
+      let t = "";
+      try { t = ((e.clipboardData || window.clipboardData).getData("text")) || ""; } catch (x) {}
+      state.synthesisTelemetry.pastedWords += wordCount(t);
+      saveState();
+    });
+    document.getElementById("synthesisInput").addEventListener("drop", (e) => {
+      let t = "";
+      try { t = (e.dataTransfer && e.dataTransfer.getData("text")) || ""; } catch (x) {}
+      state.synthesisTelemetry.pastedWords += wordCount(t);
+      saveState();
     });
 
     document.querySelectorAll(".step-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (btn.disabled) return;
         state.activeView = btn.dataset.view;
+        if (state.activeView === "qianlong") markRoom2Entered();
         saveState();
         updateUI();
       });
@@ -1208,6 +1317,7 @@
 
     document.getElementById("goRoom2Btn").addEventListener("click", () => {
       state.activeView = "qianlong";
+      markRoom2Entered();
       saveState();
       updateUI();
     });
@@ -1220,7 +1330,23 @@
 
     ["macartney", "qianlong"].forEach((p) => {
       const input = document.getElementById("input-" + p);
-      input.addEventListener("input", () => updateCharCounter(p));
+      input.addEventListener("input", () => {
+        updateCharCounter(p);
+        if (!input.value.trim()) { state[p].pasteWords = 0; saveState(); }
+      });
+      // Silent paste/drop tracking (export-only; nothing shown in the chat).
+      input.addEventListener("paste", (e) => {
+        let t = "";
+        try { t = ((e.clipboardData || window.clipboardData).getData("text")) || ""; } catch (x) {}
+        state[p].pasteWords = (state[p].pasteWords || 0) + wordCount(t);
+        saveState();
+      });
+      input.addEventListener("drop", (e) => {
+        let t = "";
+        try { t = (e.dataTransfer && e.dataTransfer.getData("text")) || ""; } catch (x) {}
+        state[p].pasteWords = (state[p].pasteWords || 0) + wordCount(t);
+        saveState();
+      });
       input.addEventListener("keydown", (e) => {
         if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
           e.preventDefault();
