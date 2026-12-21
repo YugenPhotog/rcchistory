@@ -1,5 +1,31 @@
 # Cloudflare Workers migration
 
+## tutor-proxy
+
+`cloudflare-workers/tutor-proxy/` is the shared Worker for the 36 active course
+chatbots and the two Lost Cause / Dunning essay builders. It is independent of
+`herr-magister`, which remains unchanged.
+
+- Expected URL: <https://tutor-proxy.stvastn.workers.dev/>
+- Chat pass-through: `POST /` and `POST /chat`
+- Essay feedback: `POST /kleio`
+- Secret: `ANTHROPIC_API_KEY` (never committed)
+- Default model var: `DEFAULT_MODEL=claude-sonnet-5-6`
+- Allowed origins: `https://austin-academics.com` and
+  `https://austin-academics.pages.dev`
+
+Local checks from `cloudflare-workers/tutor-proxy`:
+
+```sh
+npm ci
+npm run check
+npm test
+npm run dry-run
+```
+
+Do not merge the frontend URL cutover until `tutor-proxy` has been deployed and
+smoke-tested live. See [tutor-proxy/README.md](tutor-proxy/README.md).
+
 Status as of 2026-10-15: **the Herr Magister pilot is in Git, its model fix is
 verified, and version `742fa755-c204-4bb1-b8df-dac2e1074ee2` is serving 100% of
 production traffic**.
