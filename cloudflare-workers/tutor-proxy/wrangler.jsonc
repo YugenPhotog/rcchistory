@@ -1,0 +1,46 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "tutor-proxy",
+  "main": "src/worker.js",
+  "account_id": "fffc85f812c2747d6720cf27271b0658",
+  "compatibility_date": "2026-12-21",
+  "compatibility_flags": [],
+  "workers_dev": true,
+  "preview_urls": false,
+  "no_bundle": true,
+  "keep_vars": true,
+  "vars": {
+    "DEFAULT_MODEL": "claude-sonnet-5-6"
+  },
+  "secrets": {
+    "required": ["ANTHROPIC_API_KEY"]
+  },
+  "ratelimits": [
+    {
+      "name": "RATE_LIMITER",
+      "namespace_id": "2001",
+      "simple": {
+        "limit": 30,
+        "period": 60
+      }
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "redact_query_string": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "persist": true,
+      "invocation_logs": true
+    },
+    "traces": {
+      "enabled": true,
+      "persist": true,
+      "head_sampling_rate": 0.05
+    }
+  },
+  "logpush": false,
+  "tail_consumers": []
+}
