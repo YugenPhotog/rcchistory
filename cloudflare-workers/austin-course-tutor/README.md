@@ -1,0 +1,9 @@
+# Val Town replacement for existing course activities
+
+This review branch does not change any live pages. The inventory covers 34 identified client files with 45 system prompt variants. It excludes backups and templates. Built from the clients' request format. No original Val Town secret or source code was copied.
+
+1. From this folder on a fresh checkout, run `node generate.mjs`. This derives the allowlist of prompt hashes from reviewed classroom sources without executing embedded client code. Check the diff against clients.json and review any subsequent prompt changes. The generated JSON is local and is rebuilt by Wrangler.
+2. Confirm the Worker name, rate-limit namespace and account model availability. Deploy separately with Wrangler 4 and a Worker secret named ANTHROPIC_API_KEY. Verify that /messages responds on austin-course-tutor.stvastn.workers.dev. The binding limits the group per location, not each student. Set a provider budget as an additional safeguard.
+3. Test with synthetic data from the two permitted course origins. Check the three Qianlong and Macartney turns and long replies, Master Zhu, each distinct model, each course family, invalid origins, bad prompts, rate limiting and provider errors. The client pages carry the existing subject-specific instructions. The Taiping game has its own narrower Worker.
+4. Only after live verification, on a separate cutover branch, run `node generate.mjs --switch`. It checks the prompt list before changing only the proxy URL in the inventoried clients. Review all 34 diffs, test the preview, and preserve a rollback commit. Changes to the inventory require a fresh review. No credentials belong in client code.
+5. Following the switch the registry builder must also recognize the replacement URL. It accepts either the original or the replacement consistently across all clients. Restore the previous Worker version on regression. The former Val Town URL will stop working when that service closes.
