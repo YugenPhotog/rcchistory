@@ -289,10 +289,7 @@ p { margin: .62em 0; }
 <p class="eyebrow">Written Response</p>
 <h1>Thought Questions</h1>
 <div class="directions"><strong>Directions:</strong> Answer each question in 4--5 complete sentences. Include at least one parenthetical passage citation in every answer. Questions 3 and 4 require evidence from at least two passages.</div>
-<div class="name-card">
-<label for="student-name">Name</label>
-<input autocomplete="name" id="student-name" placeholder="Enter your full name" type="text"/>
-</div>
+<div class="name-card privacy-notice">Privacy notice: Do not enter your name, student ID, email, or other personal information. Canvas automatically identifies your submission when you upload your file.</div>
 <article class="thought-question" data-question-number="1" data-question-title="Learning and cultivation">
 <h3><span class="question-number">1</span>Learning and cultivation</h3>
 <p class="thought-prompt">How do Analects 1.1, 2.15, and/or 2.4 describe the relationship between learning and becoming an exemplary person? Explain the relationship in your own words and include at least one parenthetical passage citation.</p>
@@ -334,14 +331,9 @@ p { margin: .62em 0; }
 (() => {
   'use strict';
   const STORAGE_PREFIX = 'phil210-chinese-traditions-v1';
-  const nameInput = document.getElementById('student-name');
   const answerBoxes = Array.from(document.querySelectorAll('.answer-box'));
   const safeGet = (key) => { try { return localStorage.getItem(key); } catch (_) { return null; } };
   const safeSet = (key, value) => { try { localStorage.setItem(key, value); } catch (_) { /* silently no-op */ } };
-
-  const savedName = safeGet(`${STORAGE_PREFIX}:name`);
-  if (savedName !== null) nameInput.value = savedName;
-  nameInput.addEventListener('input', () => safeSet(`${STORAGE_PREFIX}:name`, nameInput.value));
 
   answerBoxes.forEach((box) => {
     const number = box.closest('.thought-question').dataset.questionNumber;
@@ -358,10 +350,11 @@ p { margin: .62em 0; }
 
   document.getElementById('print-button').addEventListener('click', () => window.print());
 
-  function buildExportText(studentName, questionRecords, exportedAt) {
+  const exportDateStamp = () => { const d = new Date(); const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+
+  function buildExportText(questionRecords, exportedAt) {
     const lines = [
       'PHIL 210 | Chinese Traditions Student Reading Packet',
-      `STUDENT NAME: ${studentName || '[Not entered]'}`,
       `EXPORTED: ${exportedAt}`,
       ''
     ];
@@ -381,13 +374,12 @@ p { margin: .62em 0; }
       answer: card.querySelector('.answer-box').innerText.trim()
     }));
     const exportedAt = new Date().toISOString();
-    const text = buildExportText(nameInput.value.trim(), records, exportedAt);
+    const text = buildExportText(records, exportedAt);
     const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    const safeName = (nameInput.value.trim() || 'student').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase();
     link.href = url;
-    link.download = `phil210-chinese-traditions-${safeName || 'student'}-answers.txt`;
+    link.download = `phil210-chinese-traditions-${exportDateStamp()}-answers.txt`;
     document.body.appendChild(link);
     link.click();
     link.remove();

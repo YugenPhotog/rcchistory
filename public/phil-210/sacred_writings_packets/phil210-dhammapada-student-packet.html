@@ -578,10 +578,7 @@ ul.mc-choices li { margin: 0.18em 0; }
   <p>Answer each question in 4–5 complete sentences. Include at least one parenthetical verse citation in every answer. Questions 3 and 4 ask for evidence from at least two verses. Your typed answers save automatically in this browser; use <strong>Export Answers (.txt)</strong> when you are finished.</p>
 </div>
 
-<div class="name-row">
-  <label for="student-name">Student name:</label>
-  <input type="text" id="student-name" autocomplete="name" placeholder="First and last name">
-</div>
+<div class="name-row privacy-notice">Privacy notice: Do not enter your name, student ID, email, or other personal information. Canvas automatically identifies your submission when you upload your file.</div>
 
 <div class="question tq">
 <p class="q-stem"><strong>1. Mind and experience</strong><br>How do verses 1–5 connect the mind to suffering, happiness, and hostility? Explain the connection in your own words and use at least one parenthetical verse citation.</p>
@@ -641,8 +638,6 @@ ul.mc-choices li { margin: 0.18em 0; }
   function save() {
     if (!storeOK) return;
     var data = { name: "", answers: {} };
-    var nameEl = document.getElementById("student-name");
-    if (nameEl) data.name = nameEl.value || "";
     document.querySelectorAll(".answer-box").forEach(function (box) {
       data.answers[box.getAttribute("data-q")] = box.innerText || "";
     });
@@ -656,8 +651,6 @@ ul.mc-choices li { margin: 0.18em 0; }
     if (!raw) return;
     var data;
     try { data = JSON.parse(raw); } catch (err) { return; }
-    var nameEl = document.getElementById("student-name");
-    if (nameEl && data.name) nameEl.value = data.name;
     document.querySelectorAll(".answer-box").forEach(function (box) {
       var q = box.getAttribute("data-q");
       if (data.answers && data.answers[q]) box.innerText = data.answers[q];
@@ -676,9 +669,6 @@ ul.mc-choices li { margin: 0.18em 0; }
         document.execCommand("insertText", false, t);
       });
     });
-
-    var nameEl = document.getElementById("student-name");
-    if (nameEl) nameEl.addEventListener("input", save);
 
     var printBtn = document.getElementById("print-btn");
     if (printBtn) printBtn.addEventListener("click", function () { window.print(); });
@@ -706,14 +696,13 @@ ul.mc-choices li { margin: 0.18em 0; }
     "4": "4. Self-reliance and not-self: How can the self-reliance of verses 160 and 165 coexist with the not-self claim of verse 279?"
   };
 
+  function exportDateStamp() { var d = new Date(); var p = function (n) { return String(n).padStart(2, '0'); }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+
   function exportTxt() {
     save();
-    var nameEl = document.getElementById("student-name");
-    var name = (nameEl && nameEl.value.trim()) || "[no name entered]";
     var lines = [
       "PHIL 210 - World Religions",
       "The Dhammapada - Thought Question Answers",
-      "Student name: " + name,
       ""
     ];
     ["1", "2", "3", "4"].forEach(function (q) {
@@ -724,8 +713,7 @@ ul.mc-choices li { margin: 0.18em 0; }
     var blob = new Blob([lines.join("\r\n")], { type: "text/plain;charset=utf-8" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    var safe = name.replace(/[^A-Za-z0-9 _-]/g, "").trim().replace(/\s+/g, "_") || "student";
-    a.download = "PHIL210_Dhammapada_Answers_" + safe + ".txt";
+    a.download = "PHIL210_Dhammapada_Answers_" + exportDateStamp() + ".txt";
     document.body.appendChild(a);
     a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);

@@ -291,10 +291,7 @@ p { margin: .65em 0; }
   <p class="eyebrow">Thought Question</p>
   <h1>One Short Interpretation</h1>
   <div class="directions">Write 4 to 5 complete sentences. Support your interpretation with one specific example from the reading.</div>
-  <div class="name-card">
-    <label for="student-name">Student name</label>
-    <input id="student-name" type="text" autocomplete="name" placeholder="Enter your name">
-  </div>
+  <div class="name-card privacy-notice">Privacy notice: Do not enter your name, student ID, email, or other personal information. Canvas automatically identifies your submission when you upload your file.</div>
   <article class="thought-question" data-question-number="1" data-question-title="Humor and Ethical Meaning">
     <h3><span class="question-number">1</span>Your Prompt</h3>
     <p class="thought-prompt">How does one humorous symbol or image in <em>The Book of the Sacred Noodle</em> communicate a serious ethical value? Explain the symbol, identify the value, and support your interpretation with one specific example from the reading.</p>
@@ -345,7 +342,6 @@ p { margin: .65em 0; }
 (() => {
   'use strict';
   const STORAGE_PREFIX = 'phil210:sacred-noodle:practice';
-  const nameInput = document.getElementById('student-name');
   const answerBox = document.getElementById('thought-answer');
 
   function safeGet(key) {
@@ -357,10 +353,6 @@ p { margin: .65em 0; }
   function safeRemove(key) {
     try { localStorage.removeItem(key); } catch (error) { /* Storage may be blocked. */ }
   }
-
-  const savedName = safeGet(`${STORAGE_PREFIX}:name`);
-  if (savedName !== null) nameInput.value = savedName;
-  nameInput.addEventListener('input', () => safeSet(`${STORAGE_PREFIX}:name`, nameInput.value));
 
   const savedAnswer = safeGet(`${STORAGE_PREFIX}:answer`);
   if (savedAnswer !== null) answerBox.textContent = savedAnswer;
@@ -382,13 +374,13 @@ p { margin: .65em 0; }
 
   document.getElementById('print-button').addEventListener('click', () => window.print());
 
+  const exportDateStamp = () => { const d = new Date(); const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+
   function buildExportText() {
     const exportedAt = new Date().toISOString();
-    const studentName = nameInput.value.trim() || '[Not entered]';
     const answer = answerBox.innerText.trim() || '[No answer entered]';
     return [
       'PHIL 210 | The Book of the Sacred Noodle Practice Packet',
-      `STUDENT NAME: ${studentName}`,
       `EXPORTED: ${exportedAt}`,
       '',
       'THOUGHT QUESTION [Humor and Ethical Meaning]',
@@ -405,9 +397,8 @@ p { margin: .65em 0; }
     const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    const safeName = (nameInput.value.trim() || 'student').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase();
     link.href = url;
-    link.download = `phil210-sacred-noodle-${safeName || 'student'}-response.txt`;
+    link.download = `phil210-sacred-noodle-${exportDateStamp()}-response.txt`;
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -423,12 +414,11 @@ p { margin: .65em 0; }
   });
 
   document.getElementById('reset-button').addEventListener('click', () => {
-    const confirmed = window.confirm('Clear your saved name, reading-check selections, and thought-question response from this browser?');
+    const confirmed = window.confirm('Clear your saved reading-check selections, and thought-question response from this browser?');
     if (!confirmed) return;
     safeRemove(`${STORAGE_PREFIX}:name`);
     safeRemove(`${STORAGE_PREFIX}:answer`);
     for (let i = 1; i <= 5; i += 1) safeRemove(`${STORAGE_PREFIX}:mc${i}`);
-    nameInput.value = '';
     answerBox.textContent = '';
     document.querySelectorAll('input[type="radio"]').forEach((radio) => { radio.checked = false; });
   });

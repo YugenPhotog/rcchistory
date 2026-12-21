@@ -211,8 +211,6 @@ h2 { font-size: 15pt; }
 
   function getAnswers() {
     var data = { name: "", answers: {} };
-    var nameEl = document.getElementById("student-name");
-    if (nameEl) data.name = nameEl.value.trim();
     document.querySelectorAll(".answer-box").forEach(function (box) {
       data.answers[box.dataset.q] = box.innerText.replace(/\u00a0/g, " ").trim();
     });
@@ -228,8 +226,6 @@ h2 { font-size: 15pt; }
       var raw = localStorage.getItem(STORE_KEY);
       if (!raw) return;
       var data = JSON.parse(raw);
-      var nameEl = document.getElementById("student-name");
-      if (nameEl && data.name) nameEl.value = data.name;
       document.querySelectorAll(".answer-box").forEach(function (box) {
         if (data.answers && data.answers[box.dataset.q]) box.innerText = data.answers[box.dataset.q];
       });
@@ -237,12 +233,13 @@ h2 { font-size: 15pt; }
   }
 
   /* --- export thought-question answers as .txt --- */
+  function exportDateStamp() { var d = new Date(); var p = function (n) { return String(n).padStart(2, '0'); }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+
   function exportTxt() {
     var data = getAnswers();
     var lines = [
       "PHIL 210 - World Religions",
       "Sacred Writings: The Bhagavad Gita - Thought Question Responses",
-      "Student name: " + (data.name || "[not entered]"),
       "Date exported: " + new Date().toLocaleString(),
       "",
       "============================================================",
@@ -256,10 +253,9 @@ h2 { font-size: 15pt; }
         "------------------------------------------------------------", "");
     });
     var blob = new Blob([lines.join("\r\n")], { type: "text/plain;charset=utf-8" });
-    var safe = (data.name || "student").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "student";
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "PHIL210_Gita_Thought_Questions_" + safe + ".txt";
+    a.download = "PHIL210_Gita_Thought_Questions_" + exportDateStamp() + ".txt";
     document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
@@ -276,8 +272,6 @@ h2 { font-size: 15pt; }
         document.execCommand("insertText", false, t);
       });
     });
-    var nameEl = document.getElementById("student-name");
-    if (nameEl) nameEl.addEventListener("input", save);
 
     /* --- interactive reading-check feedback --- */
     document.querySelectorAll(".question.mc").forEach(function (question) {
@@ -303,7 +297,7 @@ h2 { font-size: 15pt; }
 <body>
 <div id="toolbar">
   <button type="button" class="tb-btn" onclick="window.print()" title="Opens your browser&#39;s print dialog &mdash; choose &#39;Save as PDF&#39; as the destination">Export Full Packet (PDF)</button>
-  <button type="button" class="tb-btn tb-gold" id="export-txt-btn" title="Downloads your name, the thought questions, and your typed answers as a plain text file">Export Answers (.txt)</button>
+  <button type="button" class="tb-btn tb-gold" id="export-txt-btn" title="Downloads the thought questions and your typed answers as a plain text file">Export Answers (.txt)</button>
 </div>
 <div class="page-wrap">
 
@@ -497,8 +491,7 @@ h2 { font-size: 15pt; }
 </ul><div class="mc-feedback" role="status" aria-live="polite"></div></div>
 <h3 class="q-subheading">2. Thought Questions</h3>
 <p class="q-instructions">Type each answer in 4&ndash;5 complete sentences in the box below the question. Use the assigned reading as evidence and include at least one parenthetical verse citation in every answer, for example, (2.47). When finished, use the <strong>Export Answers (.txt)</strong> button at the top of the page to download your responses for the chatbot portion of the assignment.</p>
-<p class="name-row"><label for="student-name"><strong>Name:</strong></label>
-<input type="text" id="student-name" autocomplete="name" placeholder="Your full name"></p>
+<p class="name-row privacy-notice">Privacy notice: Do not enter your name, student ID, email, or other personal information. Canvas automatically identifies your submission when you upload your file.</p>
 <div class="question tq"><p class="q-text"><span class="q-num">1.</span> <strong>Arjuna’s moral crisis:</strong> Why does Arjuna hesitate to fight? Explain his response in your own words, using one detail from the reading. Include at least one parenthetical verse citation, for example, (1.31).</p><div class="answer-box" contenteditable="true" data-q="1" role="textbox" aria-multiline="true" aria-label="Your answer to thought question 1"></div></div>
 <div class="question tq"><p class="q-text"><span class="q-num">2.</span> <strong>The enduring self:</strong> How does Krishna’s teaching about the body and the embodied self respond to Arjuna’s fear of death? Explain one way this teaching changes the situation and one question it might leave unresolved. Include at least one parenthetical verse citation.</p><div class="answer-box" contenteditable="true" data-q="2" role="textbox" aria-multiline="true" aria-label="Your answer to thought question 2"></div></div>
 <div class="question tq"><p class="q-text"><span class="q-num">3.</span> <strong>Action without attachment:</strong> Explain how the Gita distinguishes disciplined action from both passivity and action driven by results. Use at least two passages from 2.47–50 and/or 3.19–21 as evidence, with parenthetical verse citations.</p><div class="answer-box" contenteditable="true" data-q="3" role="textbox" aria-multiline="true" aria-label="Your answer to thought question 3"></div></div>

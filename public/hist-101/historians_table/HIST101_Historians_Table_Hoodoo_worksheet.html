@@ -240,6 +240,7 @@
             border: 1px solid #666;
         }
     }
+        .privacy-notice { margin: 0.5rem 0 0.75rem; font-size: 0.85rem; line-height: 1.4; }
 </style>
 </head>
 
@@ -267,13 +268,10 @@
 
         <div class="student-row">
             <div>
-                <label for="studentName">Your name</label>
-                <input type="text" id="studentName" data-save>
-            </div>
-            <div>
                 <label for="courseSection">Section</label>
                 <input type="text" id="courseSection" data-save placeholder="HIST 101-Y1">
             </div>
+            <p class="privacy-notice">Privacy notice: Do not enter your name, student ID, email, or other personal information. Canvas automatically identifies your submission when you upload your file.</p>
         </div>
 
         <div class="note-box">
@@ -472,6 +470,12 @@ function saveNow() {
     saveData(true);
 }
 
+function exportDateStamp() {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
 function safeFileName(value) {
     return (value || "student")
         .trim()
@@ -498,13 +502,11 @@ function dv(data, id) {
 }
 
 function buildHeader(data, subtitle) {
-    const name = String(data.studentName || "").trim() || "[No name entered]";
     const section = String(data.courseSection || "").trim() || "[No section entered]";
     return [
         "HIST 101",
         "THE HISTORIAN'S TABLE",
         "Chapter 9: Hoodoo and Rootwork - " + subtitle,
-        "Student: " + name,
         "Section: " + section,
         "",
         "HISTORICAL QUESTION",
@@ -585,13 +587,13 @@ function exportClio() {
         const ok = window.confirm("Clio will probably not accept this file yet:\n\n- " + shown + more + "\n\nExport anyway?");
         if (!ok) return;
     }
-    downloadText("Historian_Table_Hoodoo_Clio_" + safeFileName(data.studentName) + ".txt", buildClioText(data));
+    downloadText("Historian_Table_Hoodoo_Clio_" + exportDateStamp() + ".txt", buildClioText(data));
 }
 
 function exportComplete() {
     saveData(false);
     const data = collectData();
-    downloadText("Historian_Table_Hoodoo_Complete_" + safeFileName(data.studentName) + ".txt", buildCompleteText(data));
+    downloadText("Historian_Table_Hoodoo_Complete_" + exportDateStamp() + ".txt", buildCompleteText(data));
 }
 
 function resetWorksheet() {

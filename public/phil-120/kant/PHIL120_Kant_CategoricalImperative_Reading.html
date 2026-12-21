@@ -588,10 +588,9 @@
   </div>
 </div>
 
-<!-- ═══ STUDENT NAME ═══ -->
+<!-- ═══ PRIVACY NOTICE ═══ -->
 <div id="name-bar">
-  <label for="student-name">Student Name:</label>
-  <input type="text" id="student-name" placeholder="Your full name" autocomplete="name" />
+  <p class="privacy-notice" style="margin:0;font-weight:normal;">Privacy notice: Do not enter your name, student ID, email, or other personal information in this assignment. Canvas automatically identifies your submission when you upload your file.</p>
 </div>
 
 <!-- ═══ COURSE HEADER ═══ -->
@@ -982,7 +981,6 @@ const WORKER_URL = 'https://herr-magister.stvastn.workers.dev/feedback';
 
 // ── Field IDs ──
 const FIELD_IDS = [
-  'student-name',
   'r_p2_q1','r_p2_q2',
   'r_p3_q1','r_p3_q2',
   'r_p4_q1',
@@ -1007,7 +1005,6 @@ const QUESTION_TEXT = {
 
 // ── Labels for export ──
 const FIELD_LABELS = {
-  'student-name': 'Student Name',
   'r_p2_q1': 'Part 2 — Check Q1: Good Will (qualification)',
   'r_p2_q2': 'Part 2 — Check Q2: Good Will (jewel)',
   'r_p3_q1': 'Part 3 — Check Q3: Duty (nurses)',
@@ -1131,7 +1128,6 @@ function clearAll() {
 
 // ── Build export text ──
 function buildExportText() {
-  const studentName = (document.getElementById('student-name') && document.getElementById('student-name').value || '').trim() || '(not provided)';
   const now = new Date().toLocaleString();
   let lines = [];
   lines.push('═══════════════════════════════════════════════════════');
@@ -1139,11 +1135,9 @@ function buildExportText() {
   lines.push('  Kant: The Categorical Imperative — Reading Assignment');
   lines.push('═══════════════════════════════════════════════════════');
   lines.push('');
-  lines.push('Student Name : ' + studentName);
   lines.push('Exported     : ' + now);
   lines.push('');
   FIELD_IDS.forEach(id => {
-    if (id === 'student-name') return;
     const el = document.getElementById(id);
     const val = (el && el.value || '').trim() || '(no answer provided)';
     lines.push('───────────────────────────────────────────────────────');
@@ -1171,11 +1165,9 @@ function closeExport() {
 
 // ── Download .txt ──
 function downloadTxt() {
-  const studentName = (document.getElementById('student-name') && document.getElementById('student-name').value || '').trim();
-  const safeName = studentName
-    ? studentName.replace(/[^a-zA-Z0-9_\-]/g, '_').substring(0, 30)
-    : 'student';
-  const filename = 'PHIL120_Kant_Reading_' + safeName + '.txt';
+  const d = new Date();
+  const p = n => String(n).padStart(2, '0');
+  const filename = 'PHIL120_Kant_Reading_' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '.txt';
   const text = buildExportText();
   const blob = new Blob([text], {type: 'text/plain;charset=utf-8'});
   const url  = URL.createObjectURL(blob);

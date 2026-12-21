@@ -240,6 +240,7 @@
             border: 1px solid #666;
         }
     }
+        .privacy-notice { margin: 0.5rem 0 0.75rem; font-size: 0.85rem; line-height: 1.4; }
 </style>
 </head>
 
@@ -267,13 +268,10 @@
 
         <div class="student-row">
             <div>
-                <label for="studentName">Your name</label>
-                <input type="text" id="studentName" data-save>
-            </div>
-            <div>
                 <label for="courseSection">Section</label>
                 <input type="text" id="courseSection" data-save placeholder="HIST 101-Y1">
             </div>
+            <p class="privacy-notice">Privacy notice: Do not enter your name, student ID, email, or other personal information. Canvas automatically identifies your submission when you upload your file.</p>
         </div>
 
         <div class="note-box">
@@ -504,6 +502,12 @@ function saveNow() {
     saveData(true);
 }
 
+function exportDateStamp() {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
 function safeFileName(value) {
     return (value || "student")
         .trim()
@@ -529,10 +533,8 @@ function val(id) {
 
 function exportClio() {
     saveData(false);
-    const name = safeFileName(val("studentName"));
     const text = `HIST 101 | THE HISTORIAN'S TABLE
 Great Awakening: Notes for Clio
-Student: ${val("studentName")}
 Section: ${val("courseSection")}
 
 HISTORICAL QUESTION
@@ -599,15 +601,13 @@ ${val("histReconsider")}
 INSTRUCTIONS FOR CLIO
 These are my notes and my current interpretation. Join the Historian's Table as a critical participant. Ask me questions that test my interpretation against the assigned evidence and historians. Challenge weak points or suggest evidence I may have overlooked. Ask one question at a time. Do not write my final judgment for me.
 `;
-    downloadText(`Historian_Table_Clio_${name}.txt`, text);
+    downloadText(`Historian_Table_Clio_${exportDateStamp()}.txt`, text);
 }
 
 function exportComplete() {
     saveData(false);
-    const name = safeFileName(val("studentName"));
     const text = `HIST 101 | THE HISTORIAN'S TABLE
 Was the Great Awakening a Proto-Revolutionary Event?
-Student: ${val("studentName")}
 Section: ${val("courseSection")}
 
 HISTORICAL QUESTION
@@ -682,7 +682,7 @@ ${val("clioResponse")}
 STEP 5: MY FINAL HISTORICAL JUDGMENT
 ${val("finalJudgment")}
 `;
-    downloadText(`Historian_Table_Complete_${name}.txt`, text);
+    downloadText(`Historian_Table_Complete_${exportDateStamp()}.txt`, text);
 }
 
 function resetWorksheet() {

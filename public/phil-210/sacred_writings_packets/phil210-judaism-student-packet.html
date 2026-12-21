@@ -439,7 +439,7 @@ appears at the end of the packet.</p><div class="question mc"><p class="q-stem">
   <h2>Thought Questions</h2>
   <p>Answer each question in 5-8 complete sentences. Ground every response
 in at least two specific passage references. These questions prepare you
-for the Judaism chatbot conversation.</p><div class="name-row"><label for="student-name">Student name:</label><input type="text" id="student-name" autocomplete="name" placeholder="First and last name"></div><div class="question tq"><p class="q-stem"><strong>Thought Question 1</strong><br>Genesis 1 and Genesis 2-3 tell creation differently. What does each narrative suggest about human dignity, responsibility, relationship, and limits? Explain one important tension or complement between them.</p><div class="answer-box" contenteditable="true" data-q="1" role="textbox" aria-multiline="true" aria-label="Typed answer for thought question 1" data-placeholder="Type your answer here (5–8 complete sentences; cite at least two specific passages)."></div></div><div class="question tq"><p class="q-stem"><strong>Thought Question 2</strong><br>The Ten Commandments begin with liberation from slavery, while the Shema and Holiness Code extend covenant into daily life. Explain how freedom, commandment, love of God, and care for neighbors or strangers fit together in these readings.</p><div class="answer-box" contenteditable="true" data-q="2" role="textbox" aria-multiline="true" aria-label="Typed answer for thought question 2" data-placeholder="Type your answer here (5–8 complete sentences; cite at least two specific passages)."></div></div><div class="question tq"><p class="q-stem"><strong>Thought Question 3</strong><br>Compare the voices of Amos, Micah, Jeremiah 29, and Psalm 137. How do these texts connect faith to justice, civic responsibility, memory, grief, or resistance under conditions of political power?</p><div class="answer-box" contenteditable="true" data-q="3" role="textbox" aria-multiline="true" aria-label="Typed answer for thought question 3" data-placeholder="Type your answer here (5–8 complete sentences; cite at least two specific passages)."></div></div><div class="question tq"><p class="q-stem"><strong>Thought Question 4</strong><br>Job rejects a simple explanation of suffering, while Pirkei Avot and Hillel emphasize study, community, self-mastery, and unfinished moral work. Using both biblical and rabbinic readings, explain what a wise response to suffering or moral uncertainty might require.</p><div class="answer-box" contenteditable="true" data-q="4" role="textbox" aria-multiline="true" aria-label="Typed answer for thought question 4" data-placeholder="Type your answer here (5–8 complete sentences; cite at least two specific passages)."></div></div>
+for the Judaism chatbot conversation.</p><div class="name-row privacy-notice">Privacy notice: Do not enter your name, student ID, email, or other personal information. Canvas automatically identifies your submission when you upload your file.</div><div class="question tq"><p class="q-stem"><strong>Thought Question 1</strong><br>Genesis 1 and Genesis 2-3 tell creation differently. What does each narrative suggest about human dignity, responsibility, relationship, and limits? Explain one important tension or complement between them.</p><div class="answer-box" contenteditable="true" data-q="1" role="textbox" aria-multiline="true" aria-label="Typed answer for thought question 1" data-placeholder="Type your answer here (5–8 complete sentences; cite at least two specific passages)."></div></div><div class="question tq"><p class="q-stem"><strong>Thought Question 2</strong><br>The Ten Commandments begin with liberation from slavery, while the Shema and Holiness Code extend covenant into daily life. Explain how freedom, commandment, love of God, and care for neighbors or strangers fit together in these readings.</p><div class="answer-box" contenteditable="true" data-q="2" role="textbox" aria-multiline="true" aria-label="Typed answer for thought question 2" data-placeholder="Type your answer here (5–8 complete sentences; cite at least two specific passages)."></div></div><div class="question tq"><p class="q-stem"><strong>Thought Question 3</strong><br>Compare the voices of Amos, Micah, Jeremiah 29, and Psalm 137. How do these texts connect faith to justice, civic responsibility, memory, grief, or resistance under conditions of political power?</p><div class="answer-box" contenteditable="true" data-q="3" role="textbox" aria-multiline="true" aria-label="Typed answer for thought question 3" data-placeholder="Type your answer here (5–8 complete sentences; cite at least two specific passages)."></div></div><div class="question tq"><p class="q-stem"><strong>Thought Question 4</strong><br>Job rejects a simple explanation of suffering, while Pirkei Avot and Hillel emphasize study, community, self-mastery, and unfinished moral work. Using both biblical and rabbinic readings, explain what a wise response to suffering or moral uncertainty might require.</p><div class="answer-box" contenteditable="true" data-q="4" role="textbox" aria-multiline="true" aria-label="Typed answer for thought question 4" data-placeholder="Type your answer here (5–8 complete sentences; cite at least two specific passages)."></div></div>
 
   <h2>Translation and Source Note</h2>
   <p class="source-note">Biblical readings: PHIL 210 classroom adaptations from the Hebrew
@@ -549,8 +549,6 @@ learning.</td>
   function save() {
     if (!storeOK) return;
     var data = { name: "", answers: {} };
-    var nameEl = document.getElementById("student-name");
-    if (nameEl) data.name = nameEl.value || "";
     document.querySelectorAll(".answer-box").forEach(function (box) {
       data.answers[box.getAttribute("data-q")] = box.innerText || "";
     });
@@ -564,22 +562,19 @@ learning.</td>
     if (!raw) return;
     var data;
     try { data = JSON.parse(raw); } catch (err) { return; }
-    var nameEl = document.getElementById("student-name");
-    if (nameEl && data.name) nameEl.value = data.name;
     document.querySelectorAll(".answer-box").forEach(function (box) {
       var q = box.getAttribute("data-q");
       if (data.answers && data.answers[q]) box.innerText = data.answers[q];
     });
   }
 
+  function exportDateStamp() { var d = new Date(); var p = function (n) { return String(n).padStart(2, '0'); }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+
   function exportTxt() {
     save();
-    var nameEl = document.getElementById("student-name");
-    var name = (nameEl && nameEl.value.trim()) || "[no name entered]";
     var lines = [
       "PHIL 210 - World Religions",
       "Judaism Sacred Writings - Thought Question Answers",
-      "Student name: " + name,
       "Date exported: " + new Date().toLocaleString(),
       "",
       "============================================================",
@@ -593,8 +588,7 @@ learning.</td>
     var blob = new Blob([lines.join("\r\n")], { type: "text/plain;charset=utf-8" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    var safe = name.replace(/[^A-Za-z0-9 _-]/g, "").trim().replace(/\s+/g, "_") || "student";
-    a.download = "PHIL210_Judaism_Thought_Questions_" + safe + ".txt";
+    a.download = "PHIL210_Judaism_Thought_Questions_" + exportDateStamp() + ".txt";
     document.body.appendChild(a);
     a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
@@ -611,8 +605,6 @@ learning.</td>
         document.execCommand("insertText", false, text);
       });
     });
-    var nameEl = document.getElementById("student-name");
-    if (nameEl) nameEl.addEventListener("input", save);
     document.getElementById("print-btn").addEventListener("click", function () { window.print(); });
     document.getElementById("export-txt-btn").addEventListener("click", exportTxt);
 

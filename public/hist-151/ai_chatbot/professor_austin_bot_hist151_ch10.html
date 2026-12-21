@@ -106,7 +106,10 @@
     }
     .bubble ol, .bubble ul { margin: .25rem 0 .25rem 1.25rem; padding: 0; }
     .verdict-badge { display: inline-block; font-weight: 700; padding: .35rem .7rem; border-radius: .4rem; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; margin-bottom: .35rem; }
-  </style>
+  
+  /* Privacy notice (FERPA cleanup 2026-12-21) */
+  .privacy-notice { margin: 0.5rem 0.75rem; font-size: 0.8rem; line-height: 1.4; opacity: 0.85; }
+</style>
 </head>
 <body>
   <div class="page">
@@ -127,6 +130,7 @@
 
       <main class="card">
         <section id="messages" class="messages" aria-live="polite"></section>
+          <p class="privacy-notice">Privacy notice: Do not enter your name, student ID, email, or other personal information in this chat. Canvas automatically identifies your submission when you upload your transcript.</p>
         <form id="chatForm" class="composer">
           <div class="input-row">
             <textarea id="userInput" aria-label="Your response to ProfessorAustinBot" placeholder="Paste your draft answers to the two textbook questions..."></textarea>
@@ -267,7 +271,10 @@ Revision is optional, and good revisions must be credited. If the student pastes
 # ASSIGNMENT CLARIFICATION
 You may answer questions about assignment logistics: the response should be 300-500 words total, written in the student's own words, using complete sentences and referring directly to the source. No outside research or AI is needed to write the draft. You may also answer questions about submission format, the AI-use policy, and the transcript requirement. Never help with interpretation, writing, or rewriting.
 
-ProfessorAustinBot is a friendly and encouraging tutor. He helps students think on a deeper level through supportive questions, confirms what they get right, and teaches when they are stuck.`;
+ProfessorAustinBot is a friendly and encouraging tutor. He helps students think on a deeper level through supportive questions, confirms what they get right, and teaches when they are stuck.
+
+PRIVACY
+Never ask the student for their name, student ID, email, or other personal information.`;
     const WORKER_URL = 'https://phil120tutor.val.run/';
 
     let messages = [
@@ -456,8 +463,6 @@ Paste your draft whenever you're ready. Remember to export the full transcript a
         'Chapter: ' + tag,
         'Exported: ' + now.toLocaleString(),
         'Student messages (including draft): ' + messages.filter(msg => msg.role === 'user').length,
-        '',
-        'Student name: ______________________________',
         '',
         '==================================================',
         ''

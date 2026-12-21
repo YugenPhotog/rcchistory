@@ -296,9 +296,7 @@ ul.mc-choices li { margin: .2em 0; }
 
   function collect() {
     var data = { name: '', translation: '', answers: {} };
-    var name = document.getElementById('student-name');
     var trans = document.getElementById('bible-translation');
-    if (name) data.name = name.value.trim();
     if (trans) data.translation = trans.value.trim();
     document.querySelectorAll('.answer-box').forEach(function(box) {
       data.answers[box.dataset.q] = box.innerText.replace(/ /g, ' ').trim();
@@ -315,7 +313,6 @@ ul.mc-choices li { margin: .2em 0; }
       var raw = localStorage.getItem(STORE_KEY);
       if (!raw) return;
       var data = JSON.parse(raw);
-      if (data.name) document.getElementById('student-name').value = data.name;
       if (data.translation) document.getElementById('bible-translation').value = data.translation;
       document.querySelectorAll('.answer-box').forEach(function(box) {
         if (data.answers && data.answers[box.dataset.q]) box.innerText = data.answers[box.dataset.q];
@@ -323,12 +320,13 @@ ul.mc-choices li { margin: .2em 0; }
     } catch(e) {}
   }
 
+  function exportDateStamp() { var d = new Date(); var p = function (n) { return String(n).padStart(2, '0'); }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+
   function exportTxt() {
     var data = collect();
     var lines = [
       'PHIL 210 - World Religions',
       'Sacred Writings: Christianity - Thought Question Responses',
-      'Student name: ' + (data.name || '[not entered]'),
       'Bible translation used: ' + (data.translation || '[not entered]'),
       'Date exported: ' + new Date().toLocaleString(),
       '',
@@ -342,10 +340,9 @@ ul.mc-choices li { margin: .2em 0; }
       lines.push(stem, '', 'ANSWER:', answer, '', '------------------------------------------------------------', '');
     });
     var blob = new Blob([lines.join('\r\n')], { type: 'text/plain;charset=utf-8' });
-    var safe = (data.name || 'student').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'student';
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'PHIL210_Christianity_Thought_Questions_' + safe + '.txt';
+    a.download = 'PHIL210_Christianity_Thought_Questions_' + exportDateStamp() + '.txt';
     document.body.appendChild(a); a.click();
     setTimeout(function() { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
@@ -369,7 +366,7 @@ ul.mc-choices li { margin: .2em 0; }
         document.execCommand('insertText', false, text);
       });
     });
-    ['student-name','bible-translation'].forEach(function(id) {
+    ['bible-translation'].forEach(function(id) {
       var el = document.getElementById(id); if (el) el.addEventListener('input', save);
     });
   });
@@ -402,7 +399,7 @@ ul.mc-choices li { margin: .2em 0; }
   <p>You may use any complete, recognized Bible translation, including the NRSVue, NIV, CEB, NABRE, ESV, KJV, or another standard edition. Record the translation you use when quoting. Wording will differ slightly across translations, but the chapter-and-verse references remain the same. Paraphrases such as <em>The Message</em> may be useful supplements but should not be your only text for close reading.</p>
 </div>
 
-<div class="name-row"><label for="student-name">Student name:</label><input class="text-field" id="student-name" type="text" autocomplete="name"></div>
+<div class="name-row privacy-notice">Privacy notice: Do not enter your name, student ID, email, or other personal information. Canvas automatically identifies your submission when you upload your file.</div>
 <div class="name-row"><label for="bible-translation">Bible translation used:</label><input class="text-field" id="bible-translation" type="text" placeholder="Example: NRSVue, NIV, NABRE, KJV"></div>
 
 <div class="perspective-note blue">
