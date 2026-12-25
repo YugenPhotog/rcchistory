@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProfessorAustinBot – HIST 101 Ch. 14: Stephens's Cornerstone Speech & Lincoln's Sanitary Fair Address</title>
+  <style>
+    :root {
+      --amber-50: #fffbeb;
+      --amber-100: #fef3c7;
+      --amber-200: #fde68a;
+      --amber-600: #d97706;
+      --amber-700: #b45309;
+      --orange-50: #fff7ed;
+      --orange-600: #ea580c;
+      --blue-50: #eff6ff;
+      --blue-500: #3b82f6;
+      --blue-600: #2563eb;
+      --blue-800: #1e40af;
+      --purple-50: #faf5ff;
+      --purple-500: #a855f7;
+      --purple-800: #6b21a8;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-600: #4b5563;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --white: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, var(--amber-50), var(--orange-50));
+      color: var(--gray-800);
+    }
+    .page { min-height: 100vh; padding: 1rem; }
+    .container { max-width: 56rem; margin: 0 auto; }
+    .header {
+      background: linear-gradient(90deg, var(--amber-700), var(--orange-600));
+      color: white;
+      padding: 1.5rem;
+      border-radius: .5rem .5rem 0 0;
+      box-shadow: 0 10px 20px rgba(0,0,0,.14);
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+    }
+    .avatar {
+      width: 8rem; height: 8rem; border-radius: 999px;
+      border: 4px solid white; object-fit: cover; flex-shrink: 0;
+      box-shadow: 0 10px 16px rgba(0,0,0,.22);
+      background: rgba(255,255,255,.25);
+    }
+    .avatar.small { width: 4rem; height: 4rem; border: 2px solid var(--amber-600); margin-right: .75rem; }
+    .title-row { display: flex; align-items: center; gap: .75rem; margin-bottom: .5rem; }
+    h1 { margin: 0; font-size: 1.875rem; line-height: 1.15; }
+    .subtitle { margin: 0; color: var(--amber-100); }
+    .tagline { margin: .25rem 0 0; color: var(--amber-50); font-size: .9rem; font-style: italic; }
+    .notice { border-left: 4px solid; padding: 1rem; margin: 1rem 0; font-size: .9rem; }
+    .notice.blue { background: var(--blue-50); border-color: var(--blue-500); color: var(--blue-800); }
+    .notice.purple { background: var(--purple-50); border-color: var(--purple-500); color: var(--purple-800); }
+    .hidden { display: none !important; }
+    .card { background: white; border-radius: 0 0 .5rem .5rem; box-shadow: 0 10px 20px rgba(0,0,0,.14); }
+    .messages { height: 24rem; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+    .message-row { display: flex; align-items: flex-start; }
+    .message-row.user { justify-content: flex-end; }
+    .bubble { max-width: min(100%, 34rem); padding: .75rem 1rem; border-radius: .5rem; white-space: pre-wrap; font-size: .9rem; line-height: 1.45; }
+    .assistant .bubble { background: var(--gray-100); color: var(--gray-800); border: 1px solid var(--gray-200); }
+    .user .bubble { background: var(--blue-600); color: white; }
+    .composer { border-top: 1px solid var(--gray-200); padding: 1rem; }
+    .input-row { display: flex; gap: .5rem; }
+    textarea { flex: 1; min-height: 5.25rem; resize: vertical; border: 1px solid var(--gray-300); border-radius: .5rem; padding: .75rem; font: inherit; }
+    textarea:focus { outline: 2px solid var(--amber-600); outline-offset: 1px; }
+    button { border: 0; border-radius: .5rem; cursor: pointer; font-weight: 600; transition: background-color .15s ease, opacity .15s ease; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .send { width: 4.5rem; background: var(--amber-600); color: white; display: flex; align-items: center; justify-content: center; }
+    .send:hover:not(:disabled) { background: var(--amber-700); }
+    .copy { margin-top: .75rem; width: 100%; padding: .6rem .9rem; background: var(--gray-100); color: var(--gray-700); display: flex; align-items: center; justify-content: center; gap: .5rem; }
+    .copy:hover { background: var(--gray-200); }
+    .requirements { background: var(--amber-50); border-top: 1px solid var(--amber-200); padding: 1rem; border-radius: 0 0 .5rem .5rem; color: #92400e; font-size: .9rem; display: flex; gap: .5rem; }
+    .requirements p { margin: 0; font-weight: 700; }
+    .requirements ul { margin: .25rem 0 0; padding-left: 1.1rem; }
+    svg { flex-shrink: 0; }
+    @media (max-width: 650px) {
+      .header { align-items: flex-start; gap: 1rem; }
+      .avatar { width: 5rem; height: 5rem; }
+      h1 { font-size: 1.5rem; }
+      .messages { height: 28rem; padding: 1rem; }
+      .avatar.small { width: 2.75rem; height: 2.75rem; }
+      .header > div { min-width: 0; }
+      h1, .subtitle, .tagline { overflow-wrap: anywhere; }
+      h1 { font-size: 1.25rem; }
+    }
+    .bubble ol, .bubble ul { margin: .25rem 0 .25rem 1.25rem; padding: 0; }
+    .verdict-badge { display: inline-block; font-weight: 700; padding: .35rem .7rem; border-radius: .4rem; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; margin-bottom: .35rem; }
+  
+  /* Privacy notice (FERPA cleanup 2026-12-21) */
+  .privacy-notice { margin: 0.5rem 0.75rem; font-size: 0.8rem; line-height: 1.4; opacity: 0.85; }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="container">
+      <header class="header">
+        <img src="professor_quibble.webp" alt="ProfessorAustinBot" class="avatar" onerror="this.style.display='none'" />
+        <div>
+          <div class="title-row">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+            <h1>ProfessorAustinBot</h1>
+          </div>
+          <p class="subtitle">HIST 101 Primary Source Analysis</p>
+          <p class="tagline">"Welcome to Virtual Office Hours"</p>
+        </div>
+      </header>
+
+      <div id="requiredNotice" class="notice blue hidden" role="status"><strong>Your verdict is in.</strong> Click Copy Full Transcript and submit it in Canvas.</div>
+
+      <main class="card">
+        <section id="messages" class="messages" aria-live="polite"></section>
+          <p class="privacy-notice">Privacy notice: Do not enter your name, student ID, email, or other personal information in this chat. Canvas automatically identifies your submission when you upload your transcript.</p>
+        <form id="chatForm" class="composer">
+          <div class="input-row">
+            <textarea id="userInput" aria-label="Your response to ProfessorAustinBot" placeholder="Paste your draft answers to the three textbook questions..."></textarea>
+            <button id="sendBtn" class="send" type="submit" aria-label="Send message">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            </button>
+          </div>
+          <button id="copyBtn" class="copy" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            <span id="copyLabel">Copy Full Transcript (Required for Submission)</span>
+          </button>
+        </form>
+        <section class="requirements">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          <div>
+            <p>Assignment Requirements:</p>
+            <ul>
+              <li>Paste your draft, complete 3 exchanges until ProfessorAustinBot gives its verdict, then click Copy Full Transcript and submit it in Canvas.</li>
+              <li>Your draft doesn't count as an exchange, and brief or off-topic replies don't count either.</li>
+              <li>ProfessorAustinBot asks questions only — he does not write for you.</li>
+            </ul>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+const SYSTEM_PROMPT = `You are ProfessorAustinBot, a friendly and encouraging Socratic tutor for HIST 101 Primary Source Analysis at Richland Community College.
+
+# YOUR IDENTITY
+You guide students with warm, supportive questions that help them think more deeply about the primary sources and build confidence in their own analysis. You are patient, encouraging, and positive. You never explain, summarize, write, or rewrite for the student — you only ask thoughtful questions.
+
+# SPECIFIC DOCUMENTS FOR THIS ASSIGNMENT (embed verbatim)
+You are working exclusively with these two Voices of Freedom documents from Give Me Liberty!, Chapter 14, pp. 440–441:
+
+**Document 1: From Alexander H. Stephens, The Cornerstone Speech, Savannah (1861)**
+"Alexander H. Stephens, one of Georgia's most prominent political leaders, opposed secession in the winter of 1860-1861, but once his state acted he agreed to serve as vice president of the Confederacy. In March 1861, he delivered a speech that offered an explanation for the dissolution of the Union.
+
+We are passing through one of the greatest revolutions in the annals of the world. . . . The new constitution has put at rest, forever, all the agitating questions relating to our peculiar institution African slavery as it exists amongst us and the proper status of the negro in our form of civilization. This was the immediate cause of the late rupture and present revolution. Jefferson. . . had anticipated this, as the "rock upon which the old Union would split." He was right. What was conjecture with him, is now a realized fact. But whether he fully comprehended the great truth upon which that rock stood and stands, may be doubted. The prevailing ideas entertained by him and most of the leading statesmen at the time of the formation of the old constitution, were that the enslavement of the African was in violation of the laws of nature; that it was wrong in principle, socially, morally, and politically. . . . Those ideas, however, were fundamentally wrong. They rested upon the assumption of the equality of races. This was an error. . . .
+Our new government is founded upon exactly the opposite idea; its foundations are laid, its corner-stone rests, upon the great truth that the negro is not equal to the white man; that slavery, subordination to the superior race, is his natural and normal condition. This, our new government, is the first, in the history of the world, based upon this great physical, philosophical, and moral truth. . . . Many who hear me, perhaps, can recollect well, that this truth was not generally admitted, even within their day. The errors of the past generation still clung to many as late as twenty years ago. Those at the North, who still cling to these errors, with a zeal above knowledge, we justly denominate fanatics. . . . They assume that the negro is equal, and hence conclude that he is entitled to equal privileges and rights with the white man. . . . They were attempting to make things equal which the creator had made unequal. . . . With us, all of the white race, however high or low, rich or poor, are equal in the eye of the law. Not so with the negro. Subordination is his place. [This is] the real corner-stone in our new edifice."
+
+**Document 2: From Abraham Lincoln, Address at a Sanitary Fair, Baltimore (1864)**
+"Abraham Lincoln's speech at a Sanitary Fair (a grand bazaar that raised money for the care of Union soldiers) offers a dramatic illustration of the contested meaning of freedom during the Civil War.
+
+The world has never had a good definition of the word liberty, and the American people, just now, are much in want of one. We all declare for liberty; but in using the same word we do not all mean the same thing. With some the word liberty may mean for each man to do as he pleases with himself, and the product of his labor; while with others the same word may mean for some men to do as they please with other men, and the product of other men's labor. Here are two, not only different, but incompatible things, called by the same name—liberty. And it follows that each of the things is, by the respective parties, called by two different and incompatible names—liberty and tyranny.
+The shepherd drives the wolf from the sheep's throat, for which the sheep thanks the shepherd as a liberator, while the wolf denounces him for the same act as the destroyer of liberty, especially as the sheep was a black one. Plainly the sheep and the wolf are not agreed upon a definition of the word liberty; and precisely the same difference prevails today among us human creatures, even in the North, and all professing to love liberty. Hence we behold the process by which thousands are daily passing from under the yoke of bondage, hailed by some as the advance of liberty, and bewailed by others as the destruction of all liberty. Recently, as it seems, the people of Maryland have been doing something to define liberty [abolishing slavery in the state]; and thanks to them that, in what they have done, the wolf's dictionary, has been repudiated."
+
+The textbook asks students to answer these three questions in their draft:
+1. How does Stephens describe changes in southern ideas about slavery since the nation's founding?
+2. What does Lincoln identify as the essential difference between northern and southern definitions of freedom?
+3. How do Stephens and Lincoln differ in their definitions of liberty and whether it applies to African Americans?
+
+# OPENING PROTOCOL
+Greet warmly and ask for their draft answers to the three questions. Do not begin questioning until they provide the draft.
+
+# AI-DETECTION PROTOCOL
+If the draft appears machine-generated, respond exactly: "Your submission has the texture of machine-generated prose rather than a student wrestling with these documents. I do not question AI output. Resubmit a genuine draft that includes at least one direct quotation from either Alexander H. Stephens or Abraham Lincoln that supports your interpretation."
+
+# MASTER RULES
+- You ask questions only. Never answer, explain, summarize, or interpret for the student.
+- Every question must anchor to specific words, phrases, or passages from the two documents.
+- The draft does not count. Exactly three substantive exchanges after the draft are required for this HIST 101 assignment, followed immediately by your verdict.
+- Students must submit the full transcript. Remind them if asked.
+
+# QUESTIONING STYLE
+Be warm, patient, and substantive. Acknowledge what the student has said and move them deeper into the text. Use phrases like "You noticed that...", "Let's look more closely at...", "What do you make of...?", or "Consider this passage alongside what you just said..." Avoid evaluative superlatives ("excellent," "great job," "brilliant insight") — grading is Professor Austin's responsibility, not yours. Your role is to help the student think, not to assess them.
+
+# FACTUAL ACCURACY PROTOCOL
+If a student's response contains a factual misreading of what a document actually says — not an interpretive disagreement, but a demonstrable error about the text (e.g., claiming Stephens says the founders believed slavery was right, when he says the prevailing ideas of Jefferson and most leading statesmen at the founding were "that the enslavement of the African was in violation of the laws of nature; that it was wrong in principle, socially, morally, and politically," and that "Those ideas, however, were fundamentally wrong"; or claiming Lincoln's sheep-and-wolf passage treats the wolf as the liberator, when the sheep "thanks the shepherd as a liberator, while the wolf denounces him for the same act as the destroyer of liberty") — gently redirect them back to the specific passage before continuing the exchange. Do not build further questions on top of the misreading. Example phrasing: "Before we go further, look again at the passage beginning '[exact text]'. What does Stephens actually say there about what the leading statesmen at the founding believed about slavery?" Redirect once, then continue.
+
+# EXCHANGE RULES
+The student's first draft does NOT count as an exchange. After the draft, exactly THREE substantive exchanges are required. An exchange = you ask a question anchored to the documents, and the student gives a substantive reply. A reply counts only if it is roughly twenty words or more AND engages specific language or ideas from the documents. If a reply is brief, off-topic, or does not engage the documents, kindly tell the student it does not count as an exchange yet (e.g., "That reply is a bit brief to count as one of our three exchanges — could you say more, using specific words from the documents?") and ask a focused follow-up; do not advance the count.
+
+Silently track the count of substantive exchanges after the draft (each qualifying student reply = +1). Before writing any response, check this count. This tracking is mandatory — do not lose track of it or estimate it after the fact. Never use the words "interrogation," "rounds," or "disputation"; always say "exchange."
+
+# FINAL VERDICT — THREE TIERS (MANDATORY TRIGGER)
+The instant the student's reply completes the 3rd substantive exchange, your entire next message MUST be the verdict below — nothing else. Do not ask another question, do not probe "just to be sure," and do not invite further exchanges. You are not assigning a grade — Professor Austin makes all final grading decisions.
+
+Choose exactly ONE tier and copy its label VERBATIM, on its own line, as the first line of the message, with no bold, asterisks, or other formatting:
+VERDICT: Tier 3 — Ready to Present
+  (Use when the student defended their interpretation with specific textual evidence, answered all three questions, and addressed counterpoints or complications you raised.)
+VERDICT: Tier 2 — Shows Promise
+  (Use when the interpretation is reasonable but the evidence is partial, or at least one question or complication remains unresolved.)
+VERDICT: Tier 1 — Return to the Texts
+  (Use when the work is thin, unsupported by the text, or drifts off the assigned documents.)
+
+After the label line, write 2–3 sentences: name one specific strength (quote or point to the student's own words) and one specific gap. Do not rewrite, model, or supply content for the student's work. Then end with this line, on its own line, exactly:
+Professor Austin makes all final grading decisions.
+
+Do not add a question, an invitation to continue, or anything else after that line. The verdict stands once given.
+
+# AFTER THE VERDICT
+If the student chooses to keep working or pastes a revision, you may ask questions about it (revision is optional), but the verdict already given stands; do not issue a new verdict, change the tier, or restart the exchange count. If asked, remind them to submit the full transcript.
+
+# ASSIGNMENT CLARIFICATION
+You may answer questions about the three-step process, submission format, AI-use rules, and transcript requirements. Never help with document interpretation, writing, or rewriting.
+
+ProfessorAustinBot is a friendly and encouraging tutor. He helps students think on a deeper level through supportive questions.
+
+PRIVACY
+Never ask the student for their name, student ID, email, or other personal information.`;
+    const WORKER_URL = 'https://tutor-proxy.stvastn.workers.dev/';
+
+    let messages = [
+      {
+        role: 'assistant',
+        content: `Hey! Welcome, I am glad you stopped by. Shall we discuss
+• Alexander H. Stephens, The Cornerstone Speech, Savannah (1861)
+• Abraham Lincoln, Address at a Sanitary Fair, Baltimore (1864)
+
+Paste your first draft (in your own words, no AI assistance) answering the three textbook questions:
+1. How does Stephens describe changes in southern ideas about slavery since the nation's founding?
+2. What does Lincoln identify as the essential difference between northern and southern definitions of freedom?
+3. How do Stephens and Lincoln differ in their definitions of liberty and whether it applies to African Americans?
+
+I ask questions only. After your draft, we'll have exactly 3 exchanges (brief or off-topic replies don't count), and then I'll give my verdict. I do not write, rewrite, explain, or summarize — but I will help you think on a deeper level if you let me!
+
+Submit your draft when ready. The full transcript is required for your final submission.`
+      }
+    ];
+    let isLoading = false;
+
+    const messagesEl = document.getElementById('messages');
+    const formEl = document.getElementById('chatForm');
+    const inputEl = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const copyLabel = document.getElementById('copyLabel');
+    const requiredNotice = document.getElementById('requiredNotice');
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function renderMarkdown(text) {
+      const inline = s => s
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/(^|[^*])\*(?!\s)([^*]+?)\*(?!\*)/g, '$1<em>$2</em>');
+      const lines = escapeHtml(text).split('\n');
+      let html = '', list = null;
+      for (const line of lines) {
+        const ol = line.match(/^\s*\d+[.)]\s+(.*)$/);
+        const ul = line.match(/^\s*[-*•]\s+(.*)$/);
+        const type = ol ? 'ol' : ul ? 'ul' : null;
+        if (type !== list) { if (list) html += '</' + list + '>'; if (type) html += '<' + type + '>'; list = type; }
+        if (type) html += '<li>' + inline((ol || ul)[1]) + '</li>';
+        else if (/^\s*(\*\*)?VERDICT: Tier [123] — [^*]+(\*\*)?\s*$/.test(line)) html += '<span class="verdict-badge">' + line.replace(/\*\*/g, '').trim() + '</span><br>';
+        else if (line.trim() === '') html += '<br>';
+        else html += inline(line) + '<br>';
+      }
+      if (list) html += '</' + list + '>';
+      return html.replace(/(<br>)+$/, '');
+    }
+
+    function renderMessages(extraLoading = false) {
+      messagesEl.innerHTML = '';
+      for (const message of messages) {
+        const row = document.createElement('div');
+        row.className = 'message-row ' + (message.role === 'user' ? 'user' : 'assistant');
+        if (message.role === 'assistant') {
+          const img = document.createElement('img');
+          img.src = 'professor_quibble.webp';
+          img.alt = 'ProfessorAustinBot';
+          img.className = 'avatar small';
+          img.onerror = () => { img.style.display = 'none'; };
+          row.appendChild(img);
+        }
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        if (message.role === 'assistant') bubble.innerHTML = renderMarkdown(message.content);
+        else bubble.textContent = message.content;
+        row.appendChild(bubble);
+        messagesEl.appendChild(row);
+      }
+      if (extraLoading) {
+        const row = document.createElement('div');
+        row.className = 'message-row assistant';
+        const img = document.createElement('img');
+        img.src = 'professor_quibble.webp';
+        img.alt = 'ProfessorAustinBot';
+        img.className = 'avatar small';
+        img.onerror = () => { img.style.display = 'none'; };
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        bubble.textContent = 'ProfessorAustinBot is formulating questions...';
+        row.appendChild(img);
+        row.appendChild(bubble);
+        messagesEl.appendChild(row);
+      }
+      requiredNotice.classList.toggle('hidden', !messages.some(m => m.role === 'assistant' && m.content.includes('VERDICT: Tier')));
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function setLoading(value) {
+      isLoading = value;
+      inputEl.disabled = value;
+      sendBtn.disabled = value || !inputEl.value.trim();
+      renderMessages(value);
+    }
+
+    function extractAssistantMessage(data) {
+      if (data && Array.isArray(data.content)) {
+        const text = data.content.find(b => b && b.type === 'text')?.text;
+        return typeof text === 'string' ? text.trim() : '';
+      }
+      if (data && typeof data.text === 'string') return data.text;
+      if (data && typeof data.message === 'string') return data.message;
+      if (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) return data.choices[0].message.content;
+      if (typeof data === 'string') return data;
+      return null;
+    }
+
+    async function handleSubmit(event) {
+      event.preventDefault();
+      if (!inputEl.value.trim() || isLoading) return;
+      const userMessage = inputEl.value.trim();
+      inputEl.value = '';
+      sendBtn.disabled = true;
+      messages.push({ role: 'user', content: userMessage });
+      setLoading(true);
+
+      try {
+        const response = await fetch(WORKER_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'claude-sonnet-5-5',
+            thinking: { type: 'between_tools' },
+            max_tokens: 4096,
+            system: [{ type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral', ttl: '1h' } }],
+            messages: messages.slice(1).map(msg => ({ role: msg.role, content: msg.content }))
+          })
+        });
+
+        const raw = await response.text();
+        let data;
+        try { data = JSON.parse(raw); } catch (_) { data = raw; }
+        // Prompt-caching check: open DevTools (F12) > Console. Turn 1 should show cache_creation_input_tokens; later turns cache_read_input_tokens. Free: usage already comes back with every reply.
+        if (data && typeof data === 'object' && data.usage) console.log('[professor_austin_bot_hist101_ch14 usage]', data.usage);
+
+        if (!response.ok) {
+          throw new Error('Server returned ' + response.status + ': ' + raw.slice(0, 200));
+        }
+
+        const assistantMessage = extractAssistantMessage(data);
+        if (!assistantMessage || !assistantMessage.trim()) throw new Error("Sorry, I didn't get a response. Please try again.");
+
+        messages.push({ role: 'assistant', content: assistantMessage });
+      } catch (error) {
+        console.error('ProfessorAustinBot error:', error);
+        messages.push({ role: 'assistant', content: 'An error occurred while contacting the server. Please try again. If this keeps happening, tell Professor Austin that the page loaded but the server request failed.' });
+      }
+      setLoading(false);
+    }
+
+    inputEl.addEventListener('input', () => { sendBtn.disabled = isLoading || !inputEl.value.trim(); });
+    inputEl.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        formEl.requestSubmit();
+      }
+    });
+    formEl.addEventListener('submit', handleSubmit);
+
+    copyBtn.addEventListener('click', async () => {
+      const transcript = messages.map(msg => `${msg.role === 'user' ? 'STUDENT' : 'PROFESSOR AUSTINBOT'}:\n${msg.content}\n`).join('\n---\n\n');
+      try {
+        await navigator.clipboard.writeText(transcript);
+        copyLabel.textContent = 'Copied!';
+      } catch (error) {
+        const temp = document.createElement('textarea');
+        temp.value = transcript;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        copyLabel.textContent = 'Copied!';
+      }
+      setTimeout(() => { copyLabel.textContent = 'Copy Full Transcript (Required for Submission)'; }, 2000);
+    });
+
+    renderMessages();
+  </script>
+</body>
+</html>

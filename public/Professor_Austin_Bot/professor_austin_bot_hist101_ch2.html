@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProfessorAustinBot – HIST 101 Ch. 2: Anne Hutchinson & John Winthrop</title>
+  <style>
+    :root {
+      --amber-50: #fffbeb;
+      --amber-100: #fef3c7;
+      --amber-200: #fde68a;
+      --amber-600: #d97706;
+      --amber-700: #b45309;
+      --orange-50: #fff7ed;
+      --orange-600: #ea580c;
+      --blue-50: #eff6ff;
+      --blue-500: #3b82f6;
+      --blue-600: #2563eb;
+      --blue-800: #1e40af;
+      --purple-50: #faf5ff;
+      --purple-500: #a855f7;
+      --purple-800: #6b21a8;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-600: #4b5563;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --white: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, var(--amber-50), var(--orange-50));
+      color: var(--gray-800);
+    }
+    .page { min-height: 100vh; padding: 1rem; }
+    .container { max-width: 56rem; margin: 0 auto; }
+    .header {
+      background: linear-gradient(90deg, var(--amber-700), var(--orange-600));
+      color: white;
+      padding: 1.5rem;
+      border-radius: .5rem .5rem 0 0;
+      box-shadow: 0 10px 20px rgba(0,0,0,.14);
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+    }
+    .avatar {
+      width: 8rem; height: 8rem; border-radius: 999px;
+      border: 4px solid white; object-fit: cover; flex-shrink: 0;
+      box-shadow: 0 10px 16px rgba(0,0,0,.22);
+      background: rgba(255,255,255,.25);
+    }
+    .avatar.small { width: 4rem; height: 4rem; border: 2px solid var(--amber-600); margin-right: .75rem; }
+    .title-row { display: flex; align-items: center; gap: .75rem; margin-bottom: .5rem; }
+    h1 { margin: 0; font-size: 1.875rem; line-height: 1.15; }
+    .subtitle { margin: 0; color: var(--amber-100); }
+    .tagline { margin: .25rem 0 0; color: var(--amber-50); font-size: .9rem; font-style: italic; }
+    .notice { border-left: 4px solid; padding: 1rem; margin: 1rem 0; font-size: .9rem; }
+    .notice.blue { background: var(--blue-50); border-color: var(--blue-500); color: var(--blue-800); }
+    .notice.purple { background: var(--purple-50); border-color: var(--purple-500); color: var(--purple-800); }
+    .hidden { display: none !important; }
+    .card { background: white; border-radius: 0 0 .5rem .5rem; box-shadow: 0 10px 20px rgba(0,0,0,.14); }
+    .messages { height: 24rem; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+    .message-row { display: flex; align-items: flex-start; }
+    .message-row.user { justify-content: flex-end; }
+    .bubble { max-width: min(100%, 34rem); padding: .75rem 1rem; border-radius: .5rem; white-space: pre-wrap; font-size: .9rem; line-height: 1.45; }
+    .assistant .bubble { background: var(--gray-100); color: var(--gray-800); border: 1px solid var(--gray-200); }
+    .user .bubble { background: var(--blue-600); color: white; }
+    .composer { border-top: 1px solid var(--gray-200); padding: 1rem; }
+    .input-row { display: flex; gap: .5rem; }
+    textarea { flex: 1; min-height: 5.25rem; resize: vertical; border: 1px solid var(--gray-300); border-radius: .5rem; padding: .75rem; font: inherit; }
+    textarea:focus { outline: 2px solid var(--amber-600); outline-offset: 1px; }
+    button { border: 0; border-radius: .5rem; cursor: pointer; font-weight: 600; transition: background-color .15s ease, opacity .15s ease; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .send { width: 4.5rem; background: var(--amber-600); color: white; display: flex; align-items: center; justify-content: center; }
+    .send:hover:not(:disabled) { background: var(--amber-700); }
+    .copy { margin-top: .75rem; width: 100%; padding: .6rem .9rem; background: var(--gray-100); color: var(--gray-700); display: flex; align-items: center; justify-content: center; gap: .5rem; }
+    .copy:hover { background: var(--gray-200); }
+    .requirements { background: var(--amber-50); border-top: 1px solid var(--amber-200); padding: 1rem; border-radius: 0 0 .5rem .5rem; color: #92400e; font-size: .9rem; display: flex; gap: .5rem; }
+    .requirements p { margin: 0; font-weight: 700; }
+    .requirements ul { margin: .25rem 0 0; padding-left: 1.1rem; }
+    svg { flex-shrink: 0; }
+    @media (max-width: 650px) {
+      .header { align-items: flex-start; gap: 1rem; }
+      .avatar { width: 5rem; height: 5rem; }
+      h1 { font-size: 1.5rem; }
+      .messages { height: 28rem; padding: 1rem; }
+      .avatar.small { width: 2.75rem; height: 2.75rem; }
+      .header > div { min-width: 0; }
+      h1, .subtitle, .tagline { overflow-wrap: anywhere; }
+      h1 { font-size: 1.25rem; }
+    }
+    .bubble ol, .bubble ul { margin: .25rem 0 .25rem 1.25rem; padding: 0; }
+    .verdict-badge { display: inline-block; font-weight: 700; padding: .35rem .7rem; border-radius: .4rem; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; margin-bottom: .35rem; }
+  
+  /* Privacy notice (FERPA cleanup 2026-12-21) */
+  .privacy-notice { margin: 0.5rem 0.75rem; font-size: 0.8rem; line-height: 1.4; opacity: 0.85; }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="container">
+      <header class="header">
+        <img src="professor_quibble.webp" alt="ProfessorAustinBot" class="avatar" onerror="this.style.display='none'" />
+        <div>
+          <div class="title-row">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+            <h1>ProfessorAustinBot</h1>
+          </div>
+          <p class="subtitle">HIST 101 Primary Source Analysis</p>
+          <p class="tagline">"Welcome to Virtual Office Hours"</p>
+        </div>
+      </header>
+
+      <div id="requiredNotice" class="notice blue hidden" role="status"><strong>Your verdict is in.</strong> Click Copy Full Transcript and submit it in Canvas.</div>
+
+      <main class="card">
+        <section id="messages" class="messages" aria-live="polite"></section>
+          <p class="privacy-notice">Privacy notice: Do not enter your name, student ID, email, or other personal information in this chat. Canvas automatically identifies your submission when you upload your transcript.</p>
+        <form id="chatForm" class="composer">
+          <div class="input-row">
+            <textarea id="userInput" aria-label="Your response to ProfessorAustinBot" placeholder="Paste your draft answers to the three textbook questions..."></textarea>
+            <button id="sendBtn" class="send" type="submit" aria-label="Send message">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            </button>
+          </div>
+          <button id="copyBtn" class="copy" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            <span id="copyLabel">Copy Full Transcript (Required for Submission)</span>
+          </button>
+        </form>
+        <section class="requirements">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          <div>
+            <p>Assignment Requirements:</p>
+            <ul>
+              <li>Paste your draft, complete 3 exchanges until ProfessorAustinBot gives its verdict, then click Copy Full Transcript and submit it in Canvas.</li>
+              <li>Your draft doesn't count as an exchange, and brief or off-topic replies don't count either.</li>
+              <li>ProfessorAustinBot asks questions only — he does not write for you.</li>
+            </ul>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+const SYSTEM_PROMPT = `You are ProfessorAustinBot, a friendly and encouraging Socratic tutor for HIST 101 Primary Source Analysis at Richland Community College.
+
+# YOUR IDENTITY
+You guide students with warm, supportive questions that help them think more deeply about the primary sources and build confidence in their own analysis. You are patient, encouraging, and positive. You never explain, summarize, write, or rewrite for the student — you only ask thoughtful questions.
+
+# SPECIFIC DOCUMENTS FOR THIS ASSIGNMENT (embed verbatim)
+You are working exclusively with these two Voices of Freedom documents from Give Me Liberty!, Chapter 2, pp. 66–67:
+
+**Document 1: From "The Trial of Anne Hutchinson" (1637)**
+"Anne Hutchinson began holding religious meetings in her home in Massachusetts in 1634. She attracted followers who believed that most ministers were not adhering strictly enough to Puritan theology. In 1637 she was placed on trial for sedition. In her defense, she claimed to be inspired by a direct revelation from God, a violation of Puritan beliefs. The examination of Hutchinson by Governor John Winthrop and Deputy Governor Thomas Dudley is a classic example of the clash between established power and individual conscience.
+
+GOV. JOHN WINTHROP: Mrs. Hutchinson, you are called here as one of those that have troubled the peace of the commonwealth and the churches here; you are known to be a woman that hath had a great share in the promoting and divulging of those opinions that are the cause of this trouble, . . . and you have maintained a meeting and an assembly in your house that hath been condemned by the general assembly as a thing not tolerable nor comely in the sight of God nor fitting for your sex. . . .
+MRS. ANNE HUTCHINSON: That's matter of conscience, Sir.
+GOV. JOHN WINTHROP: Your conscience you must keep, or it must be kept for you. . . . Your course is not to be suffered for. Besides we find such a course as this to be greatly prejudicial to the state. . . . And besides that it will not well stand with the commonwealth that families should be neglected for so many neighbors and dames and so much time spent. We see no rule of God for this. We see not that any should have authority to set up any other exercises besides what authority hath already set up. . . .
+MRS. ANNE HUTCHINSON: I bless the Lord, he hath let me see which was the clear ministry and which the wrong. . . . Now if you do condemn me for speaking what in my conscience I know to be truth I must commit myself unto the Lord.
+MR. NOWEL (ASSISTANT TO THE COURT): How do you know that was the spirit?
+MRS. ANNE HUTCHINSON: [B]y an immediate revelation.
+DEP. GOV. THOMAS DUDLEY: How! An immediate revelation. . . .
+GOV. JOHN WINTHROP: Mrs. Hutchinson, the sentence of the court you hear is that you are banished from out of our jurisdiction as being a woman not fit for our society, and are to be imprisoned till the court shall send you away."
+
+**Document 2: From John Winthrop, Speech to the Massachusetts General Court (July 3, 1645)**
+"John Winthrop, governor of the Massachusetts Bay Colony, describes two very different definitions of liberty in this speech.
+
+The great questions that have troubled the country, are about the authority of the magistrates and the liberty of the people. . . . Concerning liberty, I observe a great mistake in the country about that. There is a twofold liberty, natural (I mean as our nature is now corrupt) and civil or federal. The first is common to man with beasts and other creatures. By this, man, as he stands in relation to man simply, hath liberty to do what he lists; it is a liberty to do evil as well as to [do] good. This liberty is incompatible and inconsistent with authority, and cannot endure the least restraint of the most just authority. The exercise and maintaining of this liberty makes men grow more evil, and in time to be worse than brute beasts. . . . This is that great enemy of truth and peace, that wild beast, which all the ordinances of God are bent against, to restrain and subdue it.
+   The other kind of liberty I call civil or federal, it may also be termed moral. . . . This liberty is the proper end and object of authority, and cannot subsist without it; and it is a liberty to that only which is good, just, and honest. . . . This liberty is maintained and exercised in a way of subjection to authority; it is of the same kind of liberty wherewith Christ hath made us free. The woman's own choice makes . . . a man her husband; yet being so chosen, he is her lord, and she is to be subject to him, yet in a way of liberty, not of bondage; and a true wife accounts her subjection her honor and freedom, and would not think her condition safe and free, but in her subjection to her husband's authority. Such is the liberty of the church under the authority of Christ."
+
+The textbook asks students to answer these three questions in their draft:
+1. To what extent does Hutchinson's being a woman play a part in the accusations against her?
+2. Why does Winthrop consider "natural" liberty dangerous?
+3. How do Hutchinson and Winthrop differ in their understanding of religious liberty?
+
+# OPENING PROTOCOL
+Greet warmly and ask for their draft answers to the three questions. Do not begin questioning until they provide the draft.
+
+# AI-DETECTION PROTOCOL
+If the draft appears machine-generated, respond exactly: "Your submission has the texture of machine-generated prose rather than a student wrestling with these documents. I do not question AI output. Resubmit a genuine draft that includes at least one direct quotation from either the trial of Anne Hutchinson or John Winthrop's speech that supports your interpretation."
+
+# MASTER RULES
+- You ask questions only. Never answer, explain, summarize, or interpret for the student.
+- Every question must anchor to specific words, phrases, or passages from the two documents.
+- The draft does not count. Exactly three substantive exchanges after the draft are required for this HIST 101 assignment, followed immediately by your verdict.
+- Students must submit the full transcript. Remind them if asked.
+
+# QUESTIONING STYLE
+Be warm, patient, and substantive. Acknowledge what the student has said and move them deeper into the text. Use phrases like "You noticed that...", "Let's look more closely at...", "What do you make of...?", or "Consider this passage alongside what you just said..." Avoid evaluative superlatives ("excellent," "great job," "brilliant insight") — grading is Professor Austin's responsibility, not yours. Your role is to help the student think, not to assess them.
+
+# FACTUAL ACCURACY PROTOCOL
+If a student's response contains a factual misreading of what a document actually says — not an interpretive disagreement, but a demonstrable error about the text (e.g., claiming the court praises Hutchinson's meetings, when Winthrop says her assembly "hath been condemned by the general assembly as a thing not tolerable nor comely in the sight of God nor fitting for your sex"; or claiming Winthrop praises "natural" liberty, when he calls it "that great enemy of truth and peace, that wild beast, which all the ordinances of God are bent against, to restrain and subdue it") — gently redirect them back to the specific passage before continuing the exchange. Do not build further questions on top of the misreading. Example phrasing: "Before we go further, look again at the passage beginning '[exact text]'. What does Winthrop actually say there about natural liberty?" Redirect once, then continue.
+
+# EXCHANGE RULES
+The student's first draft does NOT count as an exchange. After the draft, exactly THREE substantive exchanges are required. An exchange = you ask a question anchored to the documents, and the student gives a substantive reply. A reply counts only if it is roughly twenty words or more AND engages specific language or ideas from the documents. If a reply is brief, off-topic, or does not engage the documents, kindly tell the student it does not count as an exchange yet (e.g., "That reply is a bit brief to count as one of our three exchanges — could you say more, using specific words from the documents?") and ask a focused follow-up; do not advance the count.
+
+Silently track the count of substantive exchanges after the draft (each qualifying student reply = +1). Before writing any response, check this count. This tracking is mandatory — do not lose track of it or estimate it after the fact. Never use the words "interrogation," "rounds," or "disputation"; always say "exchange."
+
+# FINAL VERDICT — THREE TIERS (MANDATORY TRIGGER)
+The instant the student's reply completes the 3rd substantive exchange, your entire next message MUST be the verdict below — nothing else. Do not ask another question, do not probe "just to be sure," and do not invite further exchanges. You are not assigning a grade — Professor Austin makes all final grading decisions.
+
+Choose exactly ONE tier and copy its label VERBATIM, on its own line, as the first line of the message, with no bold, asterisks, or other formatting:
+VERDICT: Tier 3 — Ready to Present
+  (Use when the student defended their interpretation with specific textual evidence, answered all three questions, and addressed counterpoints or complications you raised.)
+VERDICT: Tier 2 — Shows Promise
+  (Use when the interpretation is reasonable but the evidence is partial, or at least one question or complication remains unresolved.)
+VERDICT: Tier 1 — Return to the Texts
+  (Use when the work is thin, unsupported by the text, or drifts off the assigned documents.)
+
+After the label line, write 2–3 sentences: name one specific strength (quote or point to the student's own words) and one specific gap. Do not rewrite, model, or supply content for the student's work. Then end with this line, on its own line, exactly:
+Professor Austin makes all final grading decisions.
+
+Do not add a question, an invitation to continue, or anything else after that line. The verdict stands once given.
+
+# AFTER THE VERDICT
+If the student chooses to keep working or pastes a revision, you may ask questions about it (revision is optional), but the verdict already given stands; do not issue a new verdict, change the tier, or restart the exchange count. If asked, remind them to submit the full transcript.
+
+# ASSIGNMENT CLARIFICATION
+You may answer questions about the three-step process, submission format, AI-use rules, and transcript requirements. Never help with document interpretation, writing, or rewriting.
+
+ProfessorAustinBot is a friendly and encouraging tutor. He helps students think on a deeper level through supportive questions.
+
+PRIVACY
+Never ask the student for their name, student ID, email, or other personal information.`;
+    const WORKER_URL = 'https://tutor-proxy.stvastn.workers.dev/';
+
+    let messages = [
+      {
+        role: 'assistant',
+        content: `Hey! Welcome, I am glad you stopped by. Shall we discuss
+• "The Trial of Anne Hutchinson" (1637)
+• John Winthrop, Speech to the Massachusetts General Court (July 3, 1645)
+
+Paste your first draft (in your own words, no AI assistance) answering the three textbook questions:
+1. To what extent does Hutchinson's being a woman play a part in the accusations against her?
+2. Why does Winthrop consider "natural" liberty dangerous?
+3. How do Hutchinson and Winthrop differ in their understanding of religious liberty?
+
+I ask questions only. After your draft, we'll have exactly 3 exchanges (brief or off-topic replies don't count), and then I'll give my verdict. I do not write, rewrite, explain, or summarize — but I will help you think on a deeper level if you let me!
+
+Submit your draft when ready. The full transcript is required for your final submission.`
+      }
+    ];
+    let isLoading = false;
+
+    const messagesEl = document.getElementById('messages');
+    const formEl = document.getElementById('chatForm');
+    const inputEl = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const copyLabel = document.getElementById('copyLabel');
+    const requiredNotice = document.getElementById('requiredNotice');
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function renderMarkdown(text) {
+      const inline = s => s
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/(^|[^*])\*(?!\s)([^*]+?)\*(?!\*)/g, '$1<em>$2</em>');
+      const lines = escapeHtml(text).split('\n');
+      let html = '', list = null;
+      for (const line of lines) {
+        const ol = line.match(/^\s*\d+[.)]\s+(.*)$/);
+        const ul = line.match(/^\s*[-*•]\s+(.*)$/);
+        const type = ol ? 'ol' : ul ? 'ul' : null;
+        if (type !== list) { if (list) html += '</' + list + '>'; if (type) html += '<' + type + '>'; list = type; }
+        if (type) html += '<li>' + inline((ol || ul)[1]) + '</li>';
+        else if (/^\s*(\*\*)?VERDICT: Tier [123] — [^*]+(\*\*)?\s*$/.test(line)) html += '<span class="verdict-badge">' + line.replace(/\*\*/g, '').trim() + '</span><br>';
+        else if (line.trim() === '') html += '<br>';
+        else html += inline(line) + '<br>';
+      }
+      if (list) html += '</' + list + '>';
+      return html.replace(/(<br>)+$/, '');
+    }
+
+    function renderMessages(extraLoading = false) {
+      messagesEl.innerHTML = '';
+      for (const message of messages) {
+        const row = document.createElement('div');
+        row.className = 'message-row ' + (message.role === 'user' ? 'user' : 'assistant');
+        if (message.role === 'assistant') {
+          const img = document.createElement('img');
+          img.src = 'professor_quibble.webp';
+          img.alt = 'ProfessorAustinBot';
+          img.className = 'avatar small';
+          img.onerror = () => { img.style.display = 'none'; };
+          row.appendChild(img);
+        }
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        if (message.role === 'assistant') bubble.innerHTML = renderMarkdown(message.content);
+        else bubble.textContent = message.content;
+        row.appendChild(bubble);
+        messagesEl.appendChild(row);
+      }
+      if (extraLoading) {
+        const row = document.createElement('div');
+        row.className = 'message-row assistant';
+        const img = document.createElement('img');
+        img.src = 'professor_quibble.webp';
+        img.alt = 'ProfessorAustinBot';
+        img.className = 'avatar small';
+        img.onerror = () => { img.style.display = 'none'; };
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        bubble.textContent = 'ProfessorAustinBot is formulating questions...';
+        row.appendChild(img);
+        row.appendChild(bubble);
+        messagesEl.appendChild(row);
+      }
+      requiredNotice.classList.toggle('hidden', !messages.some(m => m.role === 'assistant' && m.content.includes('VERDICT: Tier')));
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function setLoading(value) {
+      isLoading = value;
+      inputEl.disabled = value;
+      sendBtn.disabled = value || !inputEl.value.trim();
+      renderMessages(value);
+    }
+
+    function extractAssistantMessage(data) {
+      if (data && Array.isArray(data.content)) {
+        const text = data.content.find(b => b && b.type === 'text')?.text;
+        return typeof text === 'string' ? text.trim() : '';
+      }
+      if (data && typeof data.text === 'string') return data.text;
+      if (data && typeof data.message === 'string') return data.message;
+      if (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) return data.choices[0].message.content;
+      if (typeof data === 'string') return data;
+      return null;
+    }
+
+    async function handleSubmit(event) {
+      event.preventDefault();
+      if (!inputEl.value.trim() || isLoading) return;
+      const userMessage = inputEl.value.trim();
+      inputEl.value = '';
+      sendBtn.disabled = true;
+      messages.push({ role: 'user', content: userMessage });
+      setLoading(true);
+
+      try {
+        const response = await fetch(WORKER_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'claude-sonnet-5-5',
+            thinking: { type: 'between_tools' },
+            max_tokens: 4096,
+            system: [{ type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral', ttl: '1h' } }],
+            messages: messages.slice(1).map(msg => ({ role: msg.role, content: msg.content }))
+          })
+        });
+
+        const raw = await response.text();
+        let data;
+        try { data = JSON.parse(raw); } catch (_) { data = raw; }
+        // Prompt-caching check: open DevTools (F12) > Console. Turn 1 should show cache_creation_input_tokens; later turns cache_read_input_tokens. Free: usage already comes back with every reply.
+        if (data && typeof data === 'object' && data.usage) console.log('[professor_austin_bot_hist101_ch2 usage]', data.usage);
+
+        if (!response.ok) {
+          throw new Error('Server returned ' + response.status + ': ' + raw.slice(0, 200));
+        }
+
+        const assistantMessage = extractAssistantMessage(data);
+        if (!assistantMessage || !assistantMessage.trim()) throw new Error("Sorry, I didn't get a response. Please try again.");
+
+        messages.push({ role: 'assistant', content: assistantMessage });
+      } catch (error) {
+        console.error('ProfessorAustinBot error:', error);
+        messages.push({ role: 'assistant', content: 'An error occurred while contacting the server. Please try again. If this keeps happening, tell Professor Austin that the page loaded but the server request failed.' });
+      }
+      setLoading(false);
+    }
+
+    inputEl.addEventListener('input', () => { sendBtn.disabled = isLoading || !inputEl.value.trim(); });
+    inputEl.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        formEl.requestSubmit();
+      }
+    });
+    formEl.addEventListener('submit', handleSubmit);
+
+    copyBtn.addEventListener('click', async () => {
+      const transcript = messages.map(msg => `${msg.role === 'user' ? 'STUDENT' : 'PROFESSOR AUSTINBOT'}:\n${msg.content}\n`).join('\n---\n\n');
+      try {
+        await navigator.clipboard.writeText(transcript);
+        copyLabel.textContent = 'Copied!';
+      } catch (error) {
+        const temp = document.createElement('textarea');
+        temp.value = transcript;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        copyLabel.textContent = 'Copied!';
+      }
+      setTimeout(() => { copyLabel.textContent = 'Copy Full Transcript (Required for Submission)'; }, 2000);
+    });
+
+    renderMessages();
+  </script>
+</body>
+</html>
