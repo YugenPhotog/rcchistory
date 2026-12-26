@@ -487,6 +487,127 @@
 <footer>HIST 101 &nbsp;·&nbsp; Richland Community College &nbsp;·&nbsp; Prof. Austin</footer>
 
 <script>
+/* TIER1_TELEMETRY_START: export-only integrity telemetry (Steelman v1.3). Never shown in chat; never sent to the API. */
+(function (g) {
+  var pasteWords = 0;
+  var sessionStart = null;
+  var lastReplyAt = null;
+  var pageOpenedAt = new Date();
+  function wordCount(t) { return String(t || '').trim().split(/\s+/).filter(Boolean).length; }
+  function pad2(x) { return (x < 10 ? '0' : '') + x; }
+  function tzOffset(d) {
+    var o = -d.getTimezoneOffset(), sign = o < 0 ? '-' : '+';
+    o = Math.abs(o);
+    return 'UTC' + sign + pad2(Math.floor(o / 60)) + ':' + pad2(o % 60);
+  }
+  function asDate(v) {
+    if (!v) return null;
+    if (v instanceof Date) return isNaN(v.getTime()) ? null : v;
+    var d = new Date(v);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function stamp(d) {
+    d = asDate(d);
+    return d ? (d.toLocaleString() + ' ' + tzOffset(d)) : 'time not recorded';
+  }
+  function attach(el) {
+    if (!el || el._t1paste) return;
+    el._t1paste = true;
+    el.addEventListener('input', function () { if (!String(el.value || '').trim()) pasteWords = 0; });
+    el.addEventListener('paste', function (e) {
+      var t = '';
+      try { t = ((e.clipboardData || window.clipboardData).getData('text')) || ''; } catch (x) { /* no-op */ }
+      pasteWords += wordCount(t);
+    });
+    el.addEventListener('drop', function (e) {
+      var t = '';
+      try { t = (e.dataTransfer && e.dataTransfer.getData('text')) || ''; } catch (x) { /* no-op */ }
+      pasteWords += wordCount(t);
+    });
+  }
+  function peekPaste() { return pasteWords; }
+  function resetPaste() { pasteWords = 0; }
+  function restorePaste(n) { pasteWords = n || 0; }
+  function addPaste(n) { pasteWords += n || 0; }
+  function markUser(content, pastedOverride) {
+    var now = new Date();
+    if (!sessionStart) sessionStart = now;
+    var words = wordCount(content);
+    var pasted = pastedOverride != null ? Math.min(pastedOverride, words) : Math.min(pasteWords, words);
+    pasteWords = 0;
+    return { ts: now.toISOString(), words: words, pasted: pasted };
+  }
+  function markBot() {
+    var now = new Date();
+    lastReplyAt = now;
+    return { ts: now.toISOString() };
+  }
+  function stampOpening(msg) {
+    if (msg && !msg.ts) msg.ts = pageOpenedAt.toISOString();
+    return msg;
+  }
+  function exchangeCount(msgs) {
+    return (msgs || []).filter(function (m) { return m && m.role === 'user' && !m.isError; }).length;
+  }
+  function lastVerdict(msgs, testFn) {
+    var found = null;
+    (msgs || []).forEach(function (m) {
+      if (!m || m.role !== 'assistant' || m.isError) return;
+      var hit = testFn ? testFn(m) : null;
+      if (hit) found = { state: hit, time: m.ts || null };
+    });
+    return found;
+  }
+  function headerLines(opts) {
+    opts = opts || {};
+    var now = new Date();
+    var start = asDate(opts.sessionStart) || sessionStart || pageOpenedAt;
+    var end = asDate(opts.lastReplyAt) || lastReplyAt || now;
+    var mins = Math.max(0, Math.round((end - start) / 60000));
+    var verdict = opts.verdict || null;
+    return [
+      opts.course || '',
+      opts.title || '',
+      'Bot version: ' + (opts.version || 'Tier 1 2026-12-26'),
+      'Exported: ' + stamp(now),
+      'Session: started ' + stamp(start) + ', last reply ' + stamp(end) + ' (' + mins + ' min)',
+      'Exchanges: ' + (opts.exchanges != null ? opts.exchanges : 0),
+      'Verdict state: ' + (verdict && verdict.state ? verdict.state : (opts.verdictState || 'not applicable')),
+      'Verdict time: ' + (verdict && verdict.time ? stamp(verdict.time) : (opts.verdictTime ? stamp(opts.verdictTime) : 'none')),
+      'Message lines: [time | seconds since the previous message | student words | words pasted into the box]'
+    ];
+  }
+  function messageMeta(msg, prevTs, isStudent) {
+    var d = asDate(msg && msg.ts);
+    if (!d) return { text: '', nextPrev: prevTs };
+    var meta = ' [' + stamp(d);
+    if (prevTs) meta += ' | +' + Math.max(0, Math.round((d - prevTs) / 1000)) + ' s';
+    if (isStudent) {
+      var w = typeof msg.words === 'number' ? msg.words : wordCount(msg.content);
+      meta += ' | ' + w + ' words | pasted ' + (msg.pasted || 0) + ' words';
+    }
+    meta += ']';
+    return { text: meta, nextPrev: d };
+  }
+  function apiMessages(msgs) {
+    return (msgs || []).filter(function (m) { return m && !m.isError; }).map(function (m) {
+      return { role: m.role, content: m.content };
+    });
+  }
+  g.T1 = {
+    wordCount: wordCount, stamp: stamp, asDate: asDate, attach: attach,
+    peekPaste: peekPaste, resetPaste: resetPaste, restorePaste: restorePaste, addPaste: addPaste,
+    markUser: markUser, markBot: markBot, stampOpening: stampOpening,
+    exchangeCount: exchangeCount, lastVerdict: lastVerdict,
+    headerLines: headerLines, messageMeta: messageMeta, apiMessages: apiMessages,
+    pageOpenedAt: pageOpenedAt,
+    getSessionStart: function () { return sessionStart; },
+    getLastReplyAt: function () { return lastReplyAt; }
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+/* TIER1_TELEMETRY_END */
+
+
 // ═══ CONFIG ════════════════════════════════════════════════════
 const WORKER_URL = 'https://tutor-proxy.stvastn.workers.dev/';
 
@@ -684,9 +805,11 @@ let correctCount = 0;
 let isLoading = false;
 let isDone = false;
 const history = [];     // full conversation for API
+const transcriptLog = []; // export-only telemetry, never sent to the API
 
 // ═══ INIT ══════════════════════════════════════════════════════
 window.addEventListener('DOMContentLoaded', () => {
+  T1.attach(document.getElementById('userInput'));
   callAPI(null, true);
 });
 
@@ -697,16 +820,16 @@ async function callAPI(userText, isInit = false) {
   showTyping();
 
   if (!isInit && userText) {
-    history.push({ role: 'user', content: userText });
+    history.push(Object.assign({ role: 'user', content: userText }, T1.markUser(userText)));
   }
 
   // On init, send a silent trigger so the AI opens in persona
   const messages = isInit
     ? [{ role: 'user', content: 'Please begin.' }]
-    : [...history];
+    : history.map(m => ({ role: m.role, content: m.content }));
 
   const body = {
-    model: 'claude-sonnet-5-5',
+    model: 'claude-sonnet-5-6',
     thinking: { type: 'between_tools' },
     max_tokens: 900,
     system: [{ type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral', ttl: '1h' } }],
@@ -740,7 +863,7 @@ async function callAPI(userText, isInit = false) {
 
     removeTyping();
     addMessage('elder', display);
-    history.push({ role: 'assistant', content: raw });
+    history.push(Object.assign({ role: 'assistant', content: raw }, T1.markBot()));
 
   } catch (err) {
     removeTyping();
@@ -781,6 +904,17 @@ function setSendEnabled(on) {
 
 // ═══ MESSAGES ══════════════════════════════════════════════════
 function addMessage(role, text) {
+  const item = { role: role === 'elder' ? 'assistant' : 'user', content: text };
+  if (!transcriptLog.length && item.role === 'assistant') T1.stampOpening(item);
+  else if (item.role === 'user') {
+    const words = T1.wordCount(text);
+    item.ts = new Date().toISOString();
+    item.words = words;
+    item.pasted = Math.min(T1.peekPaste(), words);
+  } else {
+    item.ts = new Date().toISOString();
+  }
+  transcriptLog.push(item);
   const area = document.getElementById('messages');
   const row = document.createElement('div');
   row.className = 'msg ' + role;
@@ -855,14 +989,19 @@ function transitionToPhase2() {
 
 // ═══ COPY TRANSCRIPT ═══════════════════════════════════════════
 function copyTranscript() {
-  const rows = document.querySelectorAll('.msg');
-  let out = 'GRANDMOTHER\'S VOICE — Massacre at Mystic Assessment\n';
-  out += 'Generated: ' + new Date().toLocaleString() + '\n';
-  out += '='.repeat(60) + '\n\n';
-  rows.forEach(r => {
-    const role = r.classList.contains('elder') ? 'GRANDMOTHER\'S VOICE' : 'STUDENT';
-    const text = r.querySelector('.msg-text')?.textContent || '';
-    if (text) out += '[' + role + ']\n' + text + '\n\n';
+  let out = T1.headerLines({
+    course: 'HIST 101 - United States History to 1877',
+    title: "Grandmother's Voice - Massacre at Mystic Assessment",
+    version: 'Tier 1 2026-12-26',
+    exchanges: T1.exchangeCount(history),
+    verdictState: isDone ? 'complete' : 'in progress'
+  }).join('\n') + '\n\n';
+  let prevTs = null;
+  transcriptLog.forEach(msg => {
+    const role = msg.role === 'assistant' ? "GRANDMOTHER'S VOICE" : 'STUDENT';
+    const meta = T1.messageMeta(msg, prevTs, msg.role === 'user');
+    prevTs = meta.nextPrev;
+    out += '[' + role + ']' + meta.text + '\n' + msg.content + '\n\n';
   });
   navigator.clipboard.writeText(out).then(() => {
     const btn = document.querySelector('.copy-btn');

@@ -1319,6 +1319,127 @@ Never ask the student for their name, student ID, email, or other personal infor
     /* PHRONIMOS_LOGIC_END */
     </script>
     <script type="text/babel">
+/* TIER1_TELEMETRY_START: export-only integrity telemetry (Steelman v1.3). Never shown in chat; never sent to the API. */
+(function (g) {
+  var pasteWords = 0;
+  var sessionStart = null;
+  var lastReplyAt = null;
+  var pageOpenedAt = new Date();
+  function wordCount(t) { return String(t || '').trim().split(/\s+/).filter(Boolean).length; }
+  function pad2(x) { return (x < 10 ? '0' : '') + x; }
+  function tzOffset(d) {
+    var o = -d.getTimezoneOffset(), sign = o < 0 ? '-' : '+';
+    o = Math.abs(o);
+    return 'UTC' + sign + pad2(Math.floor(o / 60)) + ':' + pad2(o % 60);
+  }
+  function asDate(v) {
+    if (!v) return null;
+    if (v instanceof Date) return isNaN(v.getTime()) ? null : v;
+    var d = new Date(v);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function stamp(d) {
+    d = asDate(d);
+    return d ? (d.toLocaleString() + ' ' + tzOffset(d)) : 'time not recorded';
+  }
+  function attach(el) {
+    if (!el || el._t1paste) return;
+    el._t1paste = true;
+    el.addEventListener('input', function () { if (!String(el.value || '').trim()) pasteWords = 0; });
+    el.addEventListener('paste', function (e) {
+      var t = '';
+      try { t = ((e.clipboardData || window.clipboardData).getData('text')) || ''; } catch (x) { /* no-op */ }
+      pasteWords += wordCount(t);
+    });
+    el.addEventListener('drop', function (e) {
+      var t = '';
+      try { t = (e.dataTransfer && e.dataTransfer.getData('text')) || ''; } catch (x) { /* no-op */ }
+      pasteWords += wordCount(t);
+    });
+  }
+  function peekPaste() { return pasteWords; }
+  function resetPaste() { pasteWords = 0; }
+  function restorePaste(n) { pasteWords = n || 0; }
+  function addPaste(n) { pasteWords += n || 0; }
+  function markUser(content, pastedOverride) {
+    var now = new Date();
+    if (!sessionStart) sessionStart = now;
+    var words = wordCount(content);
+    var pasted = pastedOverride != null ? Math.min(pastedOverride, words) : Math.min(pasteWords, words);
+    pasteWords = 0;
+    return { ts: now.toISOString(), words: words, pasted: pasted };
+  }
+  function markBot() {
+    var now = new Date();
+    lastReplyAt = now;
+    return { ts: now.toISOString() };
+  }
+  function stampOpening(msg) {
+    if (msg && !msg.ts) msg.ts = pageOpenedAt.toISOString();
+    return msg;
+  }
+  function exchangeCount(msgs) {
+    return (msgs || []).filter(function (m) { return m && m.role === 'user' && !m.isError; }).length;
+  }
+  function lastVerdict(msgs, testFn) {
+    var found = null;
+    (msgs || []).forEach(function (m) {
+      if (!m || m.role !== 'assistant' || m.isError) return;
+      var hit = testFn ? testFn(m) : null;
+      if (hit) found = { state: hit, time: m.ts || null };
+    });
+    return found;
+  }
+  function headerLines(opts) {
+    opts = opts || {};
+    var now = new Date();
+    var start = asDate(opts.sessionStart) || sessionStart || pageOpenedAt;
+    var end = asDate(opts.lastReplyAt) || lastReplyAt || now;
+    var mins = Math.max(0, Math.round((end - start) / 60000));
+    var verdict = opts.verdict || null;
+    return [
+      opts.course || '',
+      opts.title || '',
+      'Bot version: ' + (opts.version || 'Tier 1 2026-12-26'),
+      'Exported: ' + stamp(now),
+      'Session: started ' + stamp(start) + ', last reply ' + stamp(end) + ' (' + mins + ' min)',
+      'Exchanges: ' + (opts.exchanges != null ? opts.exchanges : 0),
+      'Verdict state: ' + (verdict && verdict.state ? verdict.state : (opts.verdictState || 'not applicable')),
+      'Verdict time: ' + (verdict && verdict.time ? stamp(verdict.time) : (opts.verdictTime ? stamp(opts.verdictTime) : 'none')),
+      'Message lines: [time | seconds since the previous message | student words | words pasted into the box]'
+    ];
+  }
+  function messageMeta(msg, prevTs, isStudent) {
+    var d = asDate(msg && msg.ts);
+    if (!d) return { text: '', nextPrev: prevTs };
+    var meta = ' [' + stamp(d);
+    if (prevTs) meta += ' | +' + Math.max(0, Math.round((d - prevTs) / 1000)) + ' s';
+    if (isStudent) {
+      var w = typeof msg.words === 'number' ? msg.words : wordCount(msg.content);
+      meta += ' | ' + w + ' words | pasted ' + (msg.pasted || 0) + ' words';
+    }
+    meta += ']';
+    return { text: meta, nextPrev: d };
+  }
+  function apiMessages(msgs) {
+    return (msgs || []).filter(function (m) { return m && !m.isError; }).map(function (m) {
+      return { role: m.role, content: m.content };
+    });
+  }
+  g.T1 = {
+    wordCount: wordCount, stamp: stamp, asDate: asDate, attach: attach,
+    peekPaste: peekPaste, resetPaste: resetPaste, restorePaste: restorePaste, addPaste: addPaste,
+    markUser: markUser, markBot: markBot, stampOpening: stampOpening,
+    exchangeCount: exchangeCount, lastVerdict: lastVerdict,
+    headerLines: headerLines, messageMeta: messageMeta, apiMessages: apiMessages,
+    pageOpenedAt: pageOpenedAt,
+    getSessionStart: function () { return sessionStart; },
+    getLastReplyAt: function () { return lastReplyAt; }
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+/* TIER1_TELEMETRY_END */
+
+
         const { useState, useRef, useEffect } = React;
         
         // Val Town proxy URL
@@ -1383,7 +1504,7 @@ Never ask the student for their name, student ID, email, or other personal infor
         const PL = window.PhronimosLogic;
         const STORAGE_KEY = 'phil120-phronimos-v5';
         const BOT_VERSION = 'v5.3 (2026-12-03)';
-        const INTRO_MESSAGE = { role: 'assistant', content: "I am the Phronimos.\n\nThe name is from your reading. Aristotle says the mean is fixed \"by that principle by which the man of practical wisdom would determine it.\" The Greek for that person is phronimos. I am named after a standard, not a sage \u2014 and I am not Aristotle. I will not tell you what he really meant.\n\nHow this works:\n\u2022 Paste your complete rough draft \u2014 at least three paragraphs covering all three elements.\n\u2022 I ask one question at a time about what you wrote. You answer here, in the chat.\n\u2022 You revise the essay yourself, afterward, on your own.\n\nTwo things worth knowing. A draft that is rough, unfinished, or partly wrong is exactly what I am here for, so do not polish it first. And I can be wrong about the reading \u2014 if I say something the text does not, tell me and we will look at the passage.\n\nPaste your draft when you are ready." };
+        const INTRO_MESSAGE = T1.stampOpening({ role: 'assistant', content: "I am the Phronimos.\n\nThe name is from your reading. Aristotle says the mean is fixed \"by that principle by which the man of practical wisdom would determine it.\" The Greek for that person is phronimos. I am named after a standard, not a sage \u2014 and I am not Aristotle. I will not tell you what he really meant.\n\nHow this works:\n\u2022 Paste your complete rough draft \u2014 at least three paragraphs covering all three elements.\n\u2022 I ask one question at a time about what you wrote. You answer here, in the chat.\n\u2022 You revise the essay yourself, afterward, on your own.\n\nTwo things worth knowing. A draft that is rough, unfinished, or partly wrong is exactly what I am here for, so do not polish it first. And I can be wrong about the reading \u2014 if I say something the text does not, tell me and we will look at the passage.\n\nPaste your draft when you are ready." });
         function loadSaved() {
             try {
                 const raw = window.sessionStorage.getItem(STORAGE_KEY);
@@ -1400,7 +1521,7 @@ Never ask the student for their name, student ID, email, or other personal infor
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
-                    model: 'claude-sonnet-5-5',
+                    model: 'claude-sonnet-5-6',
                     thinking: { type: 'between_tools' },
                     max_tokens: 1000,
                     system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral', ttl: '1h' } }],
@@ -1429,6 +1550,7 @@ Never ask the student for their name, student ID, email, or other personal infor
             const messagesEndRef = useRef(null);
             const cancelResetRef = useRef(null);
             const inputRef = useRef(null);
+            useEffect(() => { T1.attach(inputRef.current); }, []);
 
             const verdict = engine.verdict;
             const closed = !!engine.closed;
@@ -1462,16 +1584,22 @@ Never ask the student for their name, student ID, email, or other personal infor
             };
 
             const downloadConversation = () => {
-                let conversationText = "PHIL 120 The Phronimos - Aristotle, Nicomachean Ethics - Conversation History\n";
-                conversationText += "Downloaded: " + new Date().toLocaleString() + "\n";
-                conversationText += "Bot version: " + BOT_VERSION + "\n";
-                conversationText += "=" .repeat(60) + "\n\n";
-                
+                const lastV = [...messages].reverse().find(m => m.verdict);
+                let conversationText = T1.headerLines({
+                    course: 'PHIL 120 - Introduction to Ethics',
+                    title: 'The Phronimos - Aristotle, Nicomachean Ethics - Conversation History',
+                    version: BOT_VERSION,
+                    exchanges: T1.exchangeCount(messages),
+                    verdict: lastV ? { state: lastV.verdict, time: lastV.ts } : { state: verdict || 'none yet', time: null }
+                }).join('\n') + '\n\n';
+                let prevTs = null;
                 messages.forEach((msg, idx) => {
                     if (idx === 0 || msg.isError) return;
                     const speaker = msg.role === 'user' ? 'STUDENT' : 'THE PHRONIMOS';
-                    conversationText += `${speaker}:\n`;
-                    conversationText += msg.content + "\n\n";
+                    const meta = T1.messageMeta(msg, prevTs, msg.role === 'user');
+                    prevTs = meta.nextPrev;
+                    conversationText += speaker + meta.text + ':\n';
+                    conversationText += msg.content + '\n\n';
                     conversationText += "-".repeat(60) + "\n\n";
                 });
                 
@@ -1499,7 +1627,7 @@ Never ask the student for their name, student ID, email, or other personal infor
                     if (result.log && (result.log.rewrites.length || result.log.fallbacks.length)) console.log('[philosophy_tutor-Aristotle guard]', result.log);
                     const updated = clean.slice(0, -1).concat([
                         Object.assign({}, userMsg, { kind: result.userKind }),
-                        { role: 'assistant', content: result.text, inDialogue: result.inDialogue, verdict: result.verdict || undefined }
+                        Object.assign({ role: 'assistant', content: result.text, inDialogue: result.inDialogue, verdict: result.verdict || undefined }, T1.markBot())
                     ]);
                     setMessages(updated);
                     setEngine(result.state);
@@ -1523,7 +1651,7 @@ Never ask the student for their name, student ID, email, or other personal infor
                 const base = messages.filter(m => !m.isError);
                 // If the last student message never got an answer (connection error), the new one replaces it.
                 const trimmed = (base.length > 1 && base[base.length - 1].role === 'user') ? base.slice(0, -1) : base;
-                await sendTurn(trimmed.concat([{ role: 'user', content: userMessage }]));
+                await sendTurn(trimmed.concat([Object.assign({ role: 'user', content: userMessage }, T1.markUser(userMessage))]));
             };
 
             const retryLast = () => {
@@ -1833,7 +1961,7 @@ Never ask the student for their name, student ID, email, or other personal infor
                                     <textarea
                                         ref={inputRef}
                                         value={input}
-                                        onChange={(e) => setInput(e.target.value)}
+                                        onChange={(e) => { setInput(e.target.value); if (!e.target.value.trim()) T1.resetPaste(); }}
                                         placeholder={closed ? 'This conversation is closed.' : 'Paste your rough draft to begin, or type your answer...'}
                                         aria-label="Your message to The Phronimos"
                                         aria-describedby={closed ? 'closed-note' : undefined}
