@@ -94,7 +94,7 @@
     return [
       opts.course || '',
       opts.title || '',
-      'Bot version: ' + (opts.version || 'Tier 1 2026-12-26'),
+      'Bot version: ' + (opts.version || 'v1.1 (2026-12-26)'),
       'Exported: ' + stamp(now),
       'Session: started ' + stamp(start) + ', last reply ' + stamp(end) + ' (' + mins + ' min)',
       'Exchanges: ' + (opts.exchanges != null ? opts.exchanges : 0),
@@ -115,6 +115,20 @@
     meta += ']';
     return { text: meta, nextPrev: d };
   }
+
+  function cleanExportText(text) {
+    var s = String(text == null ? '' : text);
+    s = s.replace(/\[(?:STATUS:[^\]]+|APP[^\]]*|STUCK[^\]]*|CHECKPOINTS?:[^\]]+|HOLD|ADVANCE|COMPLETE|AI-CAUTION)\]/gi, '');
+    s = s.replace(/\*\*([^*]+)\*\*/g, '$1');
+    s = s.replace(/(^|[^*\n])\*([^*\n]+)\*(?!\*)/g, '$1$2');
+    s = s.replace(/[ \t]+\n/g, '\n');
+    return s.replace(/^\s+|\s+$/g, '');
+  }
+  function postDraftExchanges(msgs) {
+    var n = exchangeCount(msgs);
+    return Math.max(0, n - (n > 0 ? 1 : 0));
+  }
+
   function apiMessages(msgs) {
     return (msgs || []).filter(function (m) { return m && !m.isError; }).map(function (m) {
       return { role: m.role, content: m.content };
@@ -126,6 +140,7 @@
     markUser: markUser, markBot: markBot, stampOpening: stampOpening,
     exchangeCount: exchangeCount, lastVerdict: lastVerdict,
     headerLines: headerLines, messageMeta: messageMeta, apiMessages: apiMessages,
+    cleanExportText: cleanExportText, postDraftExchanges: postDraftExchanges,
     pageOpenedAt: pageOpenedAt,
     getSessionStart: function () { return sessionStart; },
     getLastReplyAt: function () { return lastReplyAt; }
@@ -267,6 +282,10 @@ In Phase 3: You can answer, but always loop back to having them re-explain.
 
 Keep responses concise—2-3 sentences plus a question is ideal. Don't overwhelm your teacher with multiple questions at once.
 
+
+ONE QUESTION PER TURN: Ask at most one focused question per turn. Do not stack a second question in the same reply.
+OFF-TARGET REPLIES: If a student's reply does not actually answer the question asked, it does not advance the exchange count. Acknowledge kindly and re-ask the question.
+
 PRIVACY
 Never ask the student for their name, student ID, email, or other personal information.`;
 
@@ -329,7 +348,7 @@ Never ask the student for their name, student ID, email, or other personal infor
                 let conversationText = T1.headerLines({
                     course: 'PHIL 210 - World Religions',
                     title: 'DharmaBot Conversation Transcript - Mindfulness Experience',
-                    version: 'Tier 1 2026-12-26',
+                    version: 'v1.1 (2026-12-26)',
                     exchanges: T1.exchangeCount(messages),
                     verdictState: 'not applicable'
                 }).join('\n') + '\n\n';
@@ -339,7 +358,7 @@ Never ask the student for their name, student ID, email, or other personal infor
                     const meta = T1.messageMeta(msg, prevTs, msg.role === 'user');
                     prevTs = meta.nextPrev;
                     conversationText += speaker + meta.text + ':\n';
-                    conversationText += msg.content + '\n\n';
+                    conversationText += T1.cleanExportText(msg.content) + '\n\n';
                     conversationText += "-".repeat(60) + "\n\n";
                 });
                 

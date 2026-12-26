@@ -71,7 +71,7 @@
     .user .bubble { background: var(--blue-600); color: white; }
     .composer { border-top: 1px solid var(--gray-200); padding: 1rem; }
     .input-row { display: flex; gap: .5rem; }
-    textarea { flex: 1; min-height: 5.25rem; resize: vertical; border: 1px solid var(--gray-300); border-radius: .5rem; padding: .75rem; font: inherit; }
+    textarea { flex: 1; min-height: 5.25rem; resize: vertical; border: 1px solid #6b7280; border-radius: .5rem; padding: .75rem; font: inherit; }
     textarea:focus { outline: 2px solid var(--amber-600); outline-offset: 1px; }
     button { border: 0; border-radius: .5rem; cursor: pointer; font-weight: 600; transition: background-color .15s ease, opacity .15s ease; }
     button:disabled { opacity: .5; cursor: not-allowed; }
@@ -89,15 +89,17 @@
       h1 { font-size: 1.5rem; }
       .messages { height: 28rem; padding: 1rem; }
       .avatar.small { width: 2.75rem; height: 2.75rem; }
-      .header > div { min-width: 0; }
-      h1, .subtitle, .tagline { overflow-wrap: anywhere; }
-      h1 { font-size: 1.25rem; }
+      .header > div { min-width: 0; flex: 1 1 auto; }
+      .title-row { min-width: 0; flex-wrap: wrap; }
+      h1, .subtitle, .tagline { overflow-wrap: break-word; max-width: 100%; }
+      h1 { font-size: 1.15rem; }
     }
     .bubble ol, .bubble ul { margin: .25rem 0 .25rem 1.25rem; padding: 0; }
     .verdict-badge { display: inline-block; font-weight: 700; padding: .35rem .7rem; border-radius: .4rem; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; margin-bottom: .35rem; }
   
   /* Privacy notice (FERPA cleanup 2026-12-21) */
   .privacy-notice { margin: 0.5rem 0.75rem; font-size: 0.8rem; line-height: 1.4; opacity: 0.85; }
+  .exchange-progress { margin: 0; padding: .45rem 1rem; font-size: .8rem; color: var(--gray-600); background: var(--gray-100); border-bottom: 1px solid var(--gray-200); }
 </style>
 </head>
 <body>
@@ -118,6 +120,7 @@
       <div id="requiredNotice" class="notice blue hidden" role="status"><strong>Your verdict is in.</strong> Click Copy Full Transcript and submit it in Canvas.</div>
 
       <main class="card">
+        <p id="exchangeProgress" class="exchange-progress" aria-live="polite">Draft</p>
         <section id="messages" class="messages" aria-live="polite"></section>
           <p class="privacy-notice">Privacy notice: Do not enter your name, student ID, email, or other personal information in this chat. Canvas automatically identifies your submission when you upload your transcript.</p>
         <form id="chatForm" class="composer">
@@ -229,7 +232,7 @@
     return [
       opts.course || '',
       opts.title || '',
-      'Bot version: ' + (opts.version || 'Tier 1 2026-12-26'),
+      'Bot version: ' + (opts.version || 'v1.1 (2026-12-26)'),
       'Exported: ' + stamp(now),
       'Session: started ' + stamp(start) + ', last reply ' + stamp(end) + ' (' + mins + ' min)',
       'Exchanges: ' + (opts.exchanges != null ? opts.exchanges : 0),
@@ -250,6 +253,20 @@
     meta += ']';
     return { text: meta, nextPrev: d };
   }
+
+  function cleanExportText(text) {
+    var s = String(text == null ? '' : text);
+    s = s.replace(/\[(?:STATUS:[^\]]+|APP[^\]]*|STUCK[^\]]*|CHECKPOINTS?:[^\]]+|HOLD|ADVANCE|COMPLETE|AI-CAUTION)\]/gi, '');
+    s = s.replace(/\*\*([^*]+)\*\*/g, '$1');
+    s = s.replace(/(^|[^*\n])\*([^*\n]+)\*(?!\*)/g, '$1$2');
+    s = s.replace(/[ \t]+\n/g, '\n');
+    return s.replace(/^\s+|\s+$/g, '');
+  }
+  function postDraftExchanges(msgs) {
+    var n = exchangeCount(msgs);
+    return Math.max(0, n - (n > 0 ? 1 : 0));
+  }
+
   function apiMessages(msgs) {
     return (msgs || []).filter(function (m) { return m && !m.isError; }).map(function (m) {
       return { role: m.role, content: m.content };
@@ -261,6 +278,7 @@
     markUser: markUser, markBot: markBot, stampOpening: stampOpening,
     exchangeCount: exchangeCount, lastVerdict: lastVerdict,
     headerLines: headerLines, messageMeta: messageMeta, apiMessages: apiMessages,
+    cleanExportText: cleanExportText, postDraftExchanges: postDraftExchanges,
     pageOpenedAt: pageOpenedAt,
     getSessionStart: function () { return sessionStart; },
     getLastReplyAt: function () { return lastReplyAt; }
@@ -318,9 +336,9 @@ Be warm, patient, and substantive. Acknowledge what the student has said and mov
 If a student's response contains a factual misreading of what a document actually says — not an interpretive disagreement, but a demonstrable error about the text (e.g., claiming the Maryland law approved or permitted interracial marriage when the document explicitly frames it as a punishment and a deterrent) — gently redirect them back to the specific passage before continuing the exchange. Do not build further questions on top of the misreading. Example phrasing: "Before we go further, look again at the passage beginning '[exact text]'. What does the Maryland Act actually say there about freeborn English women who marry enslaved men?" Redirect once, then continue.
 
 # EXCHANGE RULES
-The student's first draft does NOT count as an exchange. After the draft, exactly THREE substantive exchanges are required. An exchange = you ask a question anchored to the documents, and the student gives a substantive reply. A reply counts only if it is roughly twenty words or more AND engages specific language or ideas from the documents. If a reply is brief, off-topic, or does not engage the documents, kindly tell the student it does not count as an exchange yet (e.g., "That reply is a bit brief to count as one of our three exchanges — could you say more, using specific words from the documents?") and ask a focused follow-up; do not advance the count.
+The student's first draft does NOT count as an exchange. After the draft, exactly THREE substantive exchanges are required. An exchange = you ask a question anchored to the documents, and the student gives a substantive reply. A reply counts only if it is roughly twenty words or more AND engages specific language or ideas from the documents. If a reply is brief, off-topic, does not engage the documents, or does not actually answer the question asked, kindly tell the student it does not count as an exchange yet (e.g., "That reply is a bit brief to count as one of our three exchanges — could you say more, using specific words from the documents?") and ask a focused follow-up; do not advance the count.
 
-Silently track the count of substantive exchanges after the draft (each qualifying student reply = +1). Before writing any response, check this count. This tracking is mandatory — do not lose track of it or estimate it after the fact. Never use the words "interrogation," "rounds," or "disputation"; always say "exchange."
+Track the count of substantive exchanges after the draft (each qualifying student reply = +1). When a reply counts, say so and name it in the form "Exchange N of 3". Before writing any response, check this count. This tracking is mandatory — do not lose track of it or estimate it after the fact. Never use the words "interrogation," "rounds," or "disputation"; always say "exchange."
 
 # FINAL VERDICT — THREE TIERS (MANDATORY TRIGGER)
 The instant the student's reply completes the 3rd substantive exchange, your entire next message MUST be the verdict below — nothing else. Do not ask another question, do not probe "just to be sure," and do not invite further exchanges. You are not assigning a grade — Professor Austin makes all final grading decisions.
@@ -346,10 +364,14 @@ You may answer questions about the three-step process, submission format, AI-use
 
 ProfessorAustinBot is a friendly and encouraging tutor. He helps students think on a deeper level through supportive questions.
 
+
+ONE QUESTION PER TURN: Ask at most one focused question per turn. Do not stack a second question in the same reply.
+OFF-TARGET REPLIES: If a student's reply does not actually answer the question asked, it does not advance the exchange count. Acknowledge kindly and re-ask the question.
+
 PRIVACY
 Never ask the student for their name, student ID, email, or other personal information.`;
     const WORKER_URL = 'https://tutor-proxy.stvastn.workers.dev/';
-    const BOT_VERSION = 'Tier 1 2026-12-26';
+    const BOT_VERSION = 'v1.1 (2026-12-26)';
     const T1_COURSE = 'HIST 101 - United States History to 1877';
     const T1_TITLE = 'ProfessorAustinBot - HIST 101 Ch. 3: Maryland Slave Act & Richard Frethorne';
 
@@ -446,6 +468,7 @@ Submit your draft when ready. The full transcript is required for your final sub
         messagesEl.appendChild(row);
       }
       requiredNotice.classList.toggle('hidden', !messages.some(m => m.role === 'assistant' && m.content.includes('VERDICT: Tier')));
+      pabUpdateProgress();
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
@@ -454,6 +477,60 @@ Submit your draft when ready. The full transcript is required for your final sub
       inputEl.disabled = value;
       sendBtn.disabled = value || !inputEl.value.trim();
       renderMessages(value);
+    }
+
+
+    function pabIsClosing(text) {
+      const t = String(text || '');
+      return /VERDICT:\s*Tier\s*[123]/i.test(t) || /Professor Austin makes all final grading decisions/.test(t);
+    }
+    function pabQuestionMarks(text) {
+      let s = String(text || '');
+      s = s.replace(/"[^"]*"/g, ' ').replace(/\u201c[^\u201d]*\u201d/g, ' ');
+      return (s.match(/\?/g) || []).length;
+    }
+    function pabProgressLabel(msgs) {
+      const list = msgs || [];
+      if (list.some(m => m && m.role === 'assistant' && /VERDICT:\s*Tier\s*[123]/i.test(String(m.content || '')))) return 'Complete';
+      let n = 0;
+      for (const m of list) {
+        if (!m || m.role !== 'assistant') continue;
+        const hit = String(m.content || '').match(/exchange\s+([123])\s+of\s+3/i);
+        if (hit) n = Math.max(n, parseInt(hit[1], 10));
+      }
+      if (n > 0) return 'Exchange ' + n + ' of 3';
+      return 'Draft';
+    }
+    function pabUpdateProgress() {
+      const el = document.getElementById('exchangeProgress');
+      if (el) el.textContent = pabProgressLabel(messages);
+    }
+    async function pabEnforceOneQuestion(reply, msgs) {
+      if (pabIsClosing(reply) || pabQuestionMarks(reply) <= 1) return reply;
+      try {
+        const response = await fetch(WORKER_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'claude-sonnet-5-6',
+            max_tokens: 4096,
+            system: [{ type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral', ttl: '1h' } }],
+            messages: (msgs || []).filter(m => m && !m.isError).slice(1).map(m => ({ role: m.role, content: m.content })).concat([
+              { role: 'assistant', content: reply },
+              { role: 'user', content: '[APP CORRECTION: your previous reply asked more than one question and was not shown to the student. Rewrite it so it asks at most ONE focused question with at most one question mark. Keep the same point and voice. Do not add a verdict unless the previous reply was already a verdict. Output only the rewritten reply.]' }
+            ])
+          })
+        });
+        const raw = await response.text();
+        let data;
+        try { data = JSON.parse(raw); } catch (_) { data = raw; }
+        const rewritten = extractAssistantMessage(data);
+        if (rewritten && rewritten.trim() && (pabIsClosing(rewritten) || pabQuestionMarks(rewritten) <= 1)) return rewritten.trim();
+      } catch (err) {
+        console.error('ProfessorAustinBot one-question rewrite failed:', err);
+      }
+      const first = String(reply || '').indexOf('?');
+      return first >= 0 ? String(reply).slice(0, first + 1).trim() : reply;
     }
 
     function extractAssistantMessage(data) {
@@ -500,8 +577,9 @@ Submit your draft when ready. The full transcript is required for your final sub
           throw new Error('Server returned ' + response.status + ': ' + raw.slice(0, 200));
         }
 
-        const assistantMessage = extractAssistantMessage(data);
+        let assistantMessage = extractAssistantMessage(data);
         if (!assistantMessage || !assistantMessage.trim()) throw new Error("Sorry, I didn't get a response. Please try again.");
+        assistantMessage = await pabEnforceOneQuestion(assistantMessage, messages);
 
         messages.push(Object.assign({ role: 'assistant', content: assistantMessage }, T1.markBot()));
       } catch (error) {
@@ -534,7 +612,7 @@ Submit your draft when ready. The full transcript is required for your final sub
           course: T1_COURSE,
           title: T1_TITLE,
           version: BOT_VERSION,
-          exchanges: T1.exchangeCount(messages),
+          exchanges: T1.postDraftExchanges(messages) + ' of 3 (post-draft)',
           verdict: verdict
         });
         lines.push('', '==================================================', '');
@@ -544,7 +622,7 @@ Submit your draft when ready. The full transcript is required for your final sub
           const meta = T1.messageMeta(msg, prevTs, msg.role === 'user');
           prevTs = meta.nextPrev;
           lines.push(who + meta.text + ':');
-          lines.push(msg.content);
+          lines.push(T1.cleanExportText(msg.content));
           lines.push('');
           lines.push('---');
           lines.push('');

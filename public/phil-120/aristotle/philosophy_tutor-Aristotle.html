@@ -882,6 +882,9 @@ There are also three other means, which have a certain likeness to one another, 
 
 That moral virtue is a mean, then, and in what sense it is so, and that it is a mean between two vices, the one involving excess, the other deficiency, and that it is such because its character is to aim at what is intermediate in passions and in actions, has been sufficiently stated. Hence also it is no easy task to be good. For in everything it is no easy task to find the middle, e.g. to find the middle of a circle is not for every one but for him who knows; so, too, any one can get angry--that is easy or give or spend money; but to do this to the right person, to the right extent, at the right time, with the right motive, and in the right way, that is not for every one, nor is it easy; wherefore goodness is both rare and laudable and noble.
 
+
+OFF-TARGET REPLIES: If a student's reply does not actually answer the question asked, it does not advance the exchange count. Acknowledge kindly and re-ask the question.
+
 PRIVACY
 Never ask the student for their name, student ID, email, or other personal information.`;
         const ELEMENTS = ['habit', 'mean', 'relative', 'compare'];
@@ -1400,7 +1403,7 @@ Never ask the student for their name, student ID, email, or other personal infor
     return [
       opts.course || '',
       opts.title || '',
-      'Bot version: ' + (opts.version || 'Tier 1 2026-12-26'),
+      'Bot version: ' + (opts.version || 'v1.1 (2026-12-26)'),
       'Exported: ' + stamp(now),
       'Session: started ' + stamp(start) + ', last reply ' + stamp(end) + ' (' + mins + ' min)',
       'Exchanges: ' + (opts.exchanges != null ? opts.exchanges : 0),
@@ -1421,6 +1424,20 @@ Never ask the student for their name, student ID, email, or other personal infor
     meta += ']';
     return { text: meta, nextPrev: d };
   }
+
+  function cleanExportText(text) {
+    var s = String(text == null ? '' : text);
+    s = s.replace(/\[(?:STATUS:[^\]]+|APP[^\]]*|STUCK[^\]]*|CHECKPOINTS?:[^\]]+|HOLD|ADVANCE|COMPLETE|AI-CAUTION)\]/gi, '');
+    s = s.replace(/\*\*([^*]+)\*\*/g, '$1');
+    s = s.replace(/(^|[^*\n])\*([^*\n]+)\*(?!\*)/g, '$1$2');
+    s = s.replace(/[ \t]+\n/g, '\n');
+    return s.replace(/^\s+|\s+$/g, '');
+  }
+  function postDraftExchanges(msgs) {
+    var n = exchangeCount(msgs);
+    return Math.max(0, n - (n > 0 ? 1 : 0));
+  }
+
   function apiMessages(msgs) {
     return (msgs || []).filter(function (m) { return m && !m.isError; }).map(function (m) {
       return { role: m.role, content: m.content };
@@ -1432,6 +1449,7 @@ Never ask the student for their name, student ID, email, or other personal infor
     markUser: markUser, markBot: markBot, stampOpening: stampOpening,
     exchangeCount: exchangeCount, lastVerdict: lastVerdict,
     headerLines: headerLines, messageMeta: messageMeta, apiMessages: apiMessages,
+    cleanExportText: cleanExportText, postDraftExchanges: postDraftExchanges,
     pageOpenedAt: pageOpenedAt,
     getSessionStart: function () { return sessionStart; },
     getLastReplyAt: function () { return lastReplyAt; }
@@ -1503,7 +1521,7 @@ Never ask the student for their name, student ID, email, or other personal infor
         }
         const PL = window.PhronimosLogic;
         const STORAGE_KEY = 'phil120-phronimos-v5';
-        const BOT_VERSION = 'v5.3 (2026-12-03)';
+        const BOT_VERSION = 'v5.4 (2026-12-26)';
         const INTRO_MESSAGE = T1.stampOpening({ role: 'assistant', content: "I am the Phronimos.\n\nThe name is from your reading. Aristotle says the mean is fixed \"by that principle by which the man of practical wisdom would determine it.\" The Greek for that person is phronimos. I am named after a standard, not a sage \u2014 and I am not Aristotle. I will not tell you what he really meant.\n\nHow this works:\n\u2022 Paste your complete rough draft \u2014 at least three paragraphs covering all three elements.\n\u2022 I ask one question at a time about what you wrote. You answer here, in the chat.\n\u2022 You revise the essay yourself, afterward, on your own.\n\nTwo things worth knowing. A draft that is rough, unfinished, or partly wrong is exactly what I am here for, so do not polish it first. And I can be wrong about the reading \u2014 if I say something the text does not, tell me and we will look at the passage.\n\nPaste your draft when you are ready." });
         function loadSaved() {
             try {
@@ -1594,12 +1612,12 @@ Never ask the student for their name, student ID, email, or other personal infor
                 }).join('\n') + '\n\n';
                 let prevTs = null;
                 messages.forEach((msg, idx) => {
-                    if (idx === 0 || msg.isError) return;
+                    if (msg.isError) return;
                     const speaker = msg.role === 'user' ? 'STUDENT' : 'THE PHRONIMOS';
                     const meta = T1.messageMeta(msg, prevTs, msg.role === 'user');
                     prevTs = meta.nextPrev;
                     conversationText += speaker + meta.text + ':\n';
-                    conversationText += msg.content + '\n\n';
+                    conversationText += T1.cleanExportText(msg.content) + '\n\n';
                     conversationText += "-".repeat(60) + "\n\n";
                 });
                 
@@ -1990,7 +2008,7 @@ Never ask the student for their name, student ID, email, or other personal infor
                         <div className="greek-key greek-key-bottom"></div>
                     </div>
                     
-                    <p style={styles.footer}>"Conduct has to do with individual cases" &middot; A thinking tool for revision, not a writing tool &middot; v5.3 &middot; 2026-12-03</p>
+                    <p style={styles.footer}>"Conduct has to do with individual cases" &middot; A thinking tool for revision, not a writing tool &middot; v5.4 &middot; 2026-12-26</p>
                 </div>
             );
         }

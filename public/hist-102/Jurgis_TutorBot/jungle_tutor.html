@@ -94,7 +94,7 @@
     return [
       opts.course || '',
       opts.title || '',
-      'Bot version: ' + (opts.version || 'Tier 1 2026-12-26'),
+      'Bot version: ' + (opts.version || 'v1.1 (2026-12-26)'),
       'Exported: ' + stamp(now),
       'Session: started ' + stamp(start) + ', last reply ' + stamp(end) + ' (' + mins + ' min)',
       'Exchanges: ' + (opts.exchanges != null ? opts.exchanges : 0),
@@ -115,6 +115,20 @@
     meta += ']';
     return { text: meta, nextPrev: d };
   }
+
+  function cleanExportText(text) {
+    var s = String(text == null ? '' : text);
+    s = s.replace(/\[(?:STATUS:[^\]]+|APP[^\]]*|STUCK[^\]]*|CHECKPOINTS?:[^\]]+|HOLD|ADVANCE|COMPLETE|AI-CAUTION)\]/gi, '');
+    s = s.replace(/\*\*([^*]+)\*\*/g, '$1');
+    s = s.replace(/(^|[^*\n])\*([^*\n]+)\*(?!\*)/g, '$1$2');
+    s = s.replace(/[ \t]+\n/g, '\n');
+    return s.replace(/^\s+|\s+$/g, '');
+  }
+  function postDraftExchanges(msgs) {
+    var n = exchangeCount(msgs);
+    return Math.max(0, n - (n > 0 ? 1 : 0));
+  }
+
   function apiMessages(msgs) {
     return (msgs || []).filter(function (m) { return m && !m.isError; }).map(function (m) {
       return { role: m.role, content: m.content };
@@ -126,6 +140,7 @@
     markUser: markUser, markBot: markBot, stampOpening: stampOpening,
     exchangeCount: exchangeCount, lastVerdict: lastVerdict,
     headerLines: headerLines, messageMeta: messageMeta, apiMessages: apiMessages,
+    cleanExportText: cleanExportText, postDraftExchanges: postDraftExchanges,
     pageOpenedAt: pageOpenedAt,
     getSessionStart: function () { return sessionStart; },
     getLastReplyAt: function () { return lastReplyAt; }
@@ -194,7 +209,7 @@
                 const header = T1.headerLines({
                     course: 'HIST 102 - United States History since 1877',
                     title: 'Jurgis TutorBot - The Jungle Chapters 9 and 14',
-                    version: 'Tier 1 2026-12-26',
+                    version: 'v1.1 (2026-12-26)',
                     exchanges: T1.exchangeCount(messages),
                     verdictState: 'not applicable'
                 }).join('\n');
@@ -203,7 +218,7 @@
                     const who = msg.role === 'user' ? 'STUDENT' : 'JURGIS';
                     const meta = T1.messageMeta(msg, prevTs, msg.role === 'user');
                     prevTs = meta.nextPrev;
-                    return who + meta.text + ':\n' + msg.content + '\n';
+                    return who + meta.text + ':\n' + T1.cleanExportText(msg.content) + '\n';
                 }).join('\n---\n\n');
                 const transcript = header + '\n\n==================================================\n\n' + body;
                 
@@ -212,6 +227,17 @@
                     setTimeout(() => setCopied(false), 2000);
                 });
             };
+
+
+            const escapeHtml = (value) => String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+            const renderBold = (value) => escapeHtml(value)
+                .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>');
 
             const handleSubmit = async (e) => {
                 e.preventDefault();
@@ -312,6 +338,9 @@ IMPORTANT INSTRUCTIONS:
 - Stay focused on the pedagogical goals of each phase
 - PHASE 1 ONLY: Ask EXCLUSIVELY from the numbered question bank above. Never ask about other chapters, other characters, plot events outside Chapters 9 and 14, or anything not listed. If a student asks about other parts of the novel, redirect: "Let's stay focused on Chapters 9 and 14 for now."
 
+
+OFF-TARGET REPLIES: If a student's reply does not actually answer the question asked, it does not advance the exchange count. Acknowledge kindly and re-ask the question.
+
 PRIVACY
 Never ask the student for their name, student ID, email, or other personal information.`, cache_control: { type: 'ephemeral', ttl: '1h' } }],
                             messages: newMessages.map(msg => ({
@@ -381,7 +410,7 @@ Never ask the student for their name, student ID, email, or other personal infor
                                                     : 'bg-gray-100 text-gray-800 border border-gray-200'
                                             }`}
                                         >
-                                            <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                                            <p className="text-sm whitespace-pre-wrap" dangerouslySetInnerHTML={{__html: renderBold(message.content)}} />
                                         </div>
                                     </div>
                                 ))}
