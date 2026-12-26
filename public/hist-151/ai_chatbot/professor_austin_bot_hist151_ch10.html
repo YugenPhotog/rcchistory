@@ -159,6 +159,127 @@
   </div>
 
   <script>
+/* TIER1_TELEMETRY_START: export-only integrity telemetry (Steelman v1.3). Never shown in chat; never sent to the API. */
+(function (g) {
+  var pasteWords = 0;
+  var sessionStart = null;
+  var lastReplyAt = null;
+  var pageOpenedAt = new Date();
+  function wordCount(t) { return String(t || '').trim().split(/\s+/).filter(Boolean).length; }
+  function pad2(x) { return (x < 10 ? '0' : '') + x; }
+  function tzOffset(d) {
+    var o = -d.getTimezoneOffset(), sign = o < 0 ? '-' : '+';
+    o = Math.abs(o);
+    return 'UTC' + sign + pad2(Math.floor(o / 60)) + ':' + pad2(o % 60);
+  }
+  function asDate(v) {
+    if (!v) return null;
+    if (v instanceof Date) return isNaN(v.getTime()) ? null : v;
+    var d = new Date(v);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function stamp(d) {
+    d = asDate(d);
+    return d ? (d.toLocaleString() + ' ' + tzOffset(d)) : 'time not recorded';
+  }
+  function attach(el) {
+    if (!el || el._t1paste) return;
+    el._t1paste = true;
+    el.addEventListener('input', function () { if (!String(el.value || '').trim()) pasteWords = 0; });
+    el.addEventListener('paste', function (e) {
+      var t = '';
+      try { t = ((e.clipboardData || window.clipboardData).getData('text')) || ''; } catch (x) { /* no-op */ }
+      pasteWords += wordCount(t);
+    });
+    el.addEventListener('drop', function (e) {
+      var t = '';
+      try { t = (e.dataTransfer && e.dataTransfer.getData('text')) || ''; } catch (x) { /* no-op */ }
+      pasteWords += wordCount(t);
+    });
+  }
+  function peekPaste() { return pasteWords; }
+  function resetPaste() { pasteWords = 0; }
+  function restorePaste(n) { pasteWords = n || 0; }
+  function addPaste(n) { pasteWords += n || 0; }
+  function markUser(content, pastedOverride) {
+    var now = new Date();
+    if (!sessionStart) sessionStart = now;
+    var words = wordCount(content);
+    var pasted = pastedOverride != null ? Math.min(pastedOverride, words) : Math.min(pasteWords, words);
+    pasteWords = 0;
+    return { ts: now.toISOString(), words: words, pasted: pasted };
+  }
+  function markBot() {
+    var now = new Date();
+    lastReplyAt = now;
+    return { ts: now.toISOString() };
+  }
+  function stampOpening(msg) {
+    if (msg && !msg.ts) msg.ts = pageOpenedAt.toISOString();
+    return msg;
+  }
+  function exchangeCount(msgs) {
+    return (msgs || []).filter(function (m) { return m && m.role === 'user' && !m.isError; }).length;
+  }
+  function lastVerdict(msgs, testFn) {
+    var found = null;
+    (msgs || []).forEach(function (m) {
+      if (!m || m.role !== 'assistant' || m.isError) return;
+      var hit = testFn ? testFn(m) : null;
+      if (hit) found = { state: hit, time: m.ts || null };
+    });
+    return found;
+  }
+  function headerLines(opts) {
+    opts = opts || {};
+    var now = new Date();
+    var start = asDate(opts.sessionStart) || sessionStart || pageOpenedAt;
+    var end = asDate(opts.lastReplyAt) || lastReplyAt || now;
+    var mins = Math.max(0, Math.round((end - start) / 60000));
+    var verdict = opts.verdict || null;
+    return [
+      opts.course || '',
+      opts.title || '',
+      'Bot version: ' + (opts.version || 'Tier 1 2026-12-26'),
+      'Exported: ' + stamp(now),
+      'Session: started ' + stamp(start) + ', last reply ' + stamp(end) + ' (' + mins + ' min)',
+      'Exchanges: ' + (opts.exchanges != null ? opts.exchanges : 0),
+      'Verdict state: ' + (verdict && verdict.state ? verdict.state : (opts.verdictState || 'not applicable')),
+      'Verdict time: ' + (verdict && verdict.time ? stamp(verdict.time) : (opts.verdictTime ? stamp(opts.verdictTime) : 'none')),
+      'Message lines: [time | seconds since the previous message | student words | words pasted into the box]'
+    ];
+  }
+  function messageMeta(msg, prevTs, isStudent) {
+    var d = asDate(msg && msg.ts);
+    if (!d) return { text: '', nextPrev: prevTs };
+    var meta = ' [' + stamp(d);
+    if (prevTs) meta += ' | +' + Math.max(0, Math.round((d - prevTs) / 1000)) + ' s';
+    if (isStudent) {
+      var w = typeof msg.words === 'number' ? msg.words : wordCount(msg.content);
+      meta += ' | ' + w + ' words | pasted ' + (msg.pasted || 0) + ' words';
+    }
+    meta += ']';
+    return { text: meta, nextPrev: d };
+  }
+  function apiMessages(msgs) {
+    return (msgs || []).filter(function (m) { return m && !m.isError; }).map(function (m) {
+      return { role: m.role, content: m.content };
+    });
+  }
+  g.T1 = {
+    wordCount: wordCount, stamp: stamp, asDate: asDate, attach: attach,
+    peekPaste: peekPaste, resetPaste: resetPaste, restorePaste: restorePaste, addPaste: addPaste,
+    markUser: markUser, markBot: markBot, stampOpening: stampOpening,
+    exchangeCount: exchangeCount, lastVerdict: lastVerdict,
+    headerLines: headerLines, messageMeta: messageMeta, apiMessages: apiMessages,
+    pageOpenedAt: pageOpenedAt,
+    getSessionStart: function () { return sessionStart; },
+    getLastReplyAt: function () { return lastReplyAt; }
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+/* TIER1_TELEMETRY_END */
+
+
 const SYSTEM_PROMPT = `You are ProfessorAustinBot, a friendly and encouraging Socratic tutor for HIST 151 Primary Source Analysis at Richland Community College. This is a virtual office-hours visit: a student has stopped by to talk through their draft with you before they submit it. Keep the tone relaxed, welcoming, and human — like a professor happy to see a student walk through the door.
 
 # YOUR IDENTITY
@@ -276,6 +397,7 @@ ProfessorAustinBot is a friendly and encouraging tutor. He helps students think 
 PRIVACY
 Never ask the student for their name, student ID, email, or other personal information.`;
     const WORKER_URL = 'https://tutor-proxy.stvastn.workers.dev/';
+    const BOT_VERSION = 'Tier 1 2026-12-26';
 
     let messages = [
       {
@@ -292,6 +414,7 @@ After your draft, we'll have 3 exchanges (brief or off-topic replies don't count
 Paste your draft whenever you're ready. Remember to export the full transcript as a .txt file at the end; it's required for your submission.`
       }
     ];
+    T1.stampOpening(messages[0]);
     let isLoading = false;
 
     const messagesEl = document.getElementById('messages');
@@ -395,7 +518,7 @@ Paste your draft whenever you're ready. Remember to export the full transcript a
       const userMessage = inputEl.value.trim();
       inputEl.value = '';
       sendBtn.disabled = true;
-      messages.push({ role: 'user', content: userMessage });
+      messages.push(Object.assign({ role: 'user', content: userMessage }, T1.markUser(userMessage)));
       setLoading(true);
 
       try {
@@ -403,7 +526,7 @@ Paste your draft whenever you're ready. Remember to export the full transcript a
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            model: 'claude-opus-5-5',
+            model: 'claude-sonnet-5-6',
             max_tokens: 4096,
             system: [{ type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral', ttl: '1h' } }],
             messages: messages.slice(1).map(msg => ({ role: msg.role, content: msg.content }))
@@ -423,14 +546,15 @@ Paste your draft whenever you're ready. Remember to export the full transcript a
         const assistantMessage = extractAssistantMessage(data);
         if (!assistantMessage || !assistantMessage.trim()) throw new Error("Sorry, I didn't get a response. Please try again.");
 
-        messages.push({ role: 'assistant', content: assistantMessage });
+        messages.push(Object.assign({ role: 'assistant', content: assistantMessage }, T1.markBot()));
       } catch (error) {
         console.error('ProfessorAustinBot error:', error);
-        messages.push({ role: 'assistant', content: 'An error occurred while contacting the server. Please try again. If this keeps happening, tell Professor Austin that the page loaded but the server request failed.' });
+        messages.push(Object.assign({ role: 'assistant', content: 'An error occurred while contacting the server. Please try again. If this keeps happening, tell Professor Austin that the page loaded but the server request failed.' }, T1.markBot()));
       }
       setLoading(false);
     }
 
+    T1.attach(inputEl);
     inputEl.addEventListener('input', () => { sendBtn.disabled = isLoading || !inputEl.value.trim(); });
     inputEl.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' && !event.shiftKey) {
@@ -457,19 +581,28 @@ Paste your draft whenever you're ready. Remember to export the full transcript a
         String(now.getMonth() + 1).padStart(2, '0') + '-' +
         String(now.getDate()).padStart(2, '0');
 
-      const header = [
-        'HIST 151 - Sources From the Past',
-        'ProfessorAustinBot conversation transcript',
-        'Chapter: ' + tag,
-        'Exported: ' + now.toLocaleString(),
-        'Student messages (including draft): ' + messages.filter(msg => msg.role === 'user').length,
-        '',
-        '==================================================',
-        ''
-      ].join('\n');
+      function t1Verdict(msg) {
+        if (!msg || msg.role !== 'assistant') return null;
+        const first = String(msg.content || '').trimStart().split(/\r?\n/, 1)[0].replace(/\*\*/g, '').trim();
+        const m = first.match(/^VERDICT: Tier [123]\b.*$/);
+        return m ? m[0] : null;
+      }
+      const header = T1.headerLines({
+        course: 'HIST 151 - Sources From the Past',
+        title: 'ProfessorAustinBot conversation transcript - Chapter ' + tag,
+        version: typeof BOT_VERSION !== 'undefined' ? BOT_VERSION : 'Tier 1 2026-12-26',
+        exchanges: T1.exchangeCount(messages),
+        verdict: T1.lastVerdict(messages, t1Verdict)
+      }).concat(['', '==================================================', '']).join('\n');
 
+      let prevTs = null;
       const body = messages
-        .map(msg => `${msg.role === 'user' ? 'STUDENT' : 'PROFESSOR AUSTINBOT'}:\n${msg.content}\n`)
+        .map(msg => {
+          const who = msg.role === 'user' ? 'STUDENT' : 'PROFESSOR AUSTINBOT';
+          const meta = T1.messageMeta(msg, prevTs, msg.role === 'user');
+          prevTs = meta.nextPrev;
+          return who + meta.text + ':\n' + msg.content + '\n';
+        })
         .join('\n---\n\n');
 
       const blob = new Blob([header + body], { type: 'text/plain;charset=utf-8' });
