@@ -82,7 +82,7 @@
     .user .bubble { background: var(--blue-600); color: white; }
     .composer { border-top: 1px solid var(--gray-200); padding: 1rem; }
     .input-row { display: flex; gap: .5rem; }
-    textarea { flex: 1; min-height: 5.25rem; resize: vertical; border: 1px solid var(--gray-300); border-radius: .5rem; padding: .75rem; font: inherit; }
+    textarea { flex: 1; min-height: 5.25rem; resize: vertical; border: 1px solid #6b7280; border-radius: .5rem; padding: .75rem; font: inherit; }
     textarea:focus { outline: 2px solid var(--amber-600); outline-offset: 1px; }
     button { border: 0; border-radius: .5rem; cursor: pointer; font-weight: 600; transition: background-color .15s ease, opacity .15s ease; }
     button:disabled { opacity: .5; cursor: not-allowed; }
@@ -101,7 +101,7 @@
       .messages { height: 28rem; padding: 1rem; }
       .avatar.small { width: 2.75rem; height: 2.75rem; }
       .header > div { min-width: 0; }
-      h1, .subtitle, .tagline { overflow-wrap: anywhere; }
+      h1, .subtitle, .tagline { overflow-wrap: break-word; }
       h1 { font-size: 1.25rem; }
     }
     .bubble ol, .bubble ul { margin: .25rem 0 .25rem 1.25rem; padding: 0; }
@@ -129,6 +129,7 @@
       <div id="requiredNotice" class="notice blue hidden" role="status"><strong>Your verdict is in.</strong> Click Export Full Transcript and submit it in Canvas.</div>
 
       <main class="card">
+        <p id="exchangeProgress" class="exchange-progress" aria-live="polite">Draft</p>
         <section id="messages" class="messages" aria-live="polite"></section>
           <p class="privacy-notice">Privacy notice: Do not enter your name, student ID, email, or other personal information in this chat. Canvas automatically identifies your submission when you upload your transcript.</p>
         <form id="chatForm" class="composer">
@@ -240,7 +241,7 @@
     return [
       opts.course || '',
       opts.title || '',
-      'Bot version: ' + (opts.version || 'Tier 1 2026-12-26'),
+      'Bot version: ' + (opts.version || 'v1.1 (2026-12-26)'),
       'Exported: ' + stamp(now),
       'Session: started ' + stamp(start) + ', last reply ' + stamp(end) + ' (' + mins + ' min)',
       'Exchanges: ' + (opts.exchanges != null ? opts.exchanges : 0),
@@ -261,6 +262,20 @@
     meta += ']';
     return { text: meta, nextPrev: d };
   }
+
+  function cleanExportText(text) {
+    var s = String(text == null ? '' : text);
+    s = s.replace(/\[(?:STATUS:[^\]]+|APP[^\]]*|STUCK[^\]]*|CHECKPOINTS?:[^\]]+|HOLD|ADVANCE|COMPLETE|AI-CAUTION)\]/gi, '');
+    s = s.replace(/\*\*([^*]+)\*\*/g, '$1');
+    s = s.replace(/(^|[^*\n])\*([^*\n]+)\*(?!\*)/g, '$1$2');
+    s = s.replace(/[ \t]+\n/g, '\n');
+    return s.replace(/^\s+|\s+$/g, '');
+  }
+  function postDraftExchanges(msgs) {
+    var n = exchangeCount(msgs);
+    return Math.max(0, n - (n > 0 ? 1 : 0));
+  }
+
   function apiMessages(msgs) {
     return (msgs || []).filter(function (m) { return m && !m.isError; }).map(function (m) {
       return { role: m.role, content: m.content };
@@ -272,6 +287,7 @@
     markUser: markUser, markBot: markBot, stampOpening: stampOpening,
     exchangeCount: exchangeCount, lastVerdict: lastVerdict,
     headerLines: headerLines, messageMeta: messageMeta, apiMessages: apiMessages,
+    cleanExportText: cleanExportText, postDraftExchanges: postDraftExchanges,
     pageOpenedAt: pageOpenedAt,
     getSessionStart: function () { return sessionStart; },
     getLastReplyAt: function () { return lastReplyAt; }
@@ -394,10 +410,13 @@ You may answer questions about assignment logistics: the response should be 300-
 
 ProfessorAustinBot is a friendly and encouraging tutor. He helps students think on a deeper level through supportive questions, confirms what they get right, and teaches when they are stuck.
 
+
+OFF-TARGET REPLIES: If a student's reply does not actually answer the question asked, it does not advance the exchange count. Acknowledge kindly and re-ask the question.
+
 PRIVACY
 Never ask the student for their name, student ID, email, or other personal information.`;
     const WORKER_URL = 'https://tutor-proxy.stvastn.workers.dev/';
-    const BOT_VERSION = 'Tier 1 2026-12-26';
+    const BOT_VERSION = 'v1.1 (2026-12-26)';
 
     let messages = [
       {
@@ -490,6 +509,7 @@ Paste your draft whenever you're ready. Remember to export the full transcript a
         messagesEl.appendChild(row);
       }
       requiredNotice.classList.toggle('hidden', !messages.some(m => m.role === 'assistant' && m.content.includes('VERDICT: Tier')));
+      pabUpdateProgress();
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
@@ -498,6 +518,60 @@ Paste your draft whenever you're ready. Remember to export the full transcript a
       inputEl.disabled = value;
       sendBtn.disabled = value || !inputEl.value.trim();
       renderMessages(value);
+    }
+
+
+    function pabIsClosing(text) {
+      const t = String(text || '');
+      return /VERDICT:\s*Tier\s*[123]/i.test(t) || /Professor Austin makes all final grading decisions/.test(t);
+    }
+    function pabQuestionMarks(text) {
+      let s = String(text || '');
+      s = s.replace(/"[^"]*"/g, ' ').replace(/\u201c[^\u201d]*\u201d/g, ' ');
+      return (s.match(/\?/g) || []).length;
+    }
+    function pabProgressLabel(msgs) {
+      const list = msgs || [];
+      if (list.some(m => m && m.role === 'assistant' && /VERDICT:\s*Tier\s*[123]/i.test(String(m.content || '')))) return 'Complete';
+      let n = 0;
+      for (const m of list) {
+        if (!m || m.role !== 'assistant') continue;
+        const hit = String(m.content || '').match(/exchange\s+([123])\s+of\s+3/i);
+        if (hit) n = Math.max(n, parseInt(hit[1], 10));
+      }
+      if (n > 0) return 'Exchange ' + n + ' of 3';
+      return 'Draft';
+    }
+    function pabUpdateProgress() {
+      const el = document.getElementById('exchangeProgress');
+      if (el) el.textContent = pabProgressLabel(messages);
+    }
+    async function pabEnforceOneQuestion(reply, msgs) {
+      if (pabIsClosing(reply) || pabQuestionMarks(reply) <= 1) return reply;
+      try {
+        const response = await fetch(WORKER_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'claude-sonnet-5-6',
+            max_tokens: 4096,
+            system: [{ type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral', ttl: '1h' } }],
+            messages: (msgs || []).filter(m => m && !m.isError).slice(1).map(m => ({ role: m.role, content: m.content })).concat([
+              { role: 'assistant', content: reply },
+              { role: 'user', content: '[APP CORRECTION: your previous reply asked more than one question and was not shown to the student. Rewrite it so it asks at most ONE focused question with at most one question mark. Keep the same point and voice. Do not add a verdict unless the previous reply was already a verdict. Output only the rewritten reply.]' }
+            ])
+          })
+        });
+        const raw = await response.text();
+        let data;
+        try { data = JSON.parse(raw); } catch (_) { data = raw; }
+        const rewritten = extractAssistantMessage(data);
+        if (rewritten && rewritten.trim() && (pabIsClosing(rewritten) || pabQuestionMarks(rewritten) <= 1)) return rewritten.trim();
+      } catch (err) {
+        console.error('ProfessorAustinBot one-question rewrite failed:', err);
+      }
+      const first = String(reply || '').indexOf('?');
+      return first >= 0 ? String(reply).slice(0, first + 1).trim() : reply;
     }
 
     function extractAssistantMessage(data) {
@@ -543,8 +617,9 @@ Paste your draft whenever you're ready. Remember to export the full transcript a
           throw new Error('Server returned ' + response.status + ': ' + raw.slice(0, 200));
         }
 
-        const assistantMessage = extractAssistantMessage(data);
+        let assistantMessage = extractAssistantMessage(data);
         if (!assistantMessage || !assistantMessage.trim()) throw new Error("Sorry, I didn't get a response. Please try again.");
+        assistantMessage = await pabEnforceOneQuestion(assistantMessage, messages);
 
         messages.push(Object.assign({ role: 'assistant', content: assistantMessage }, T1.markBot()));
       } catch (error) {
@@ -566,6 +641,12 @@ Paste your draft whenever you're ready. Remember to export the full transcript a
 
     const EXPORT_LABEL = 'Export Full Transcript (.txt) - Required for Submission';
 
+    function hist151ChapterLabel(tag) {
+      const m = String(tag || '').match(/^ch0*(\d+)$/i);
+      if (m) return 'Chapter ' + m[1];
+      if (/template/i.test(String(tag || ''))) return 'Template';
+      return String(tag || 'transcript');
+    }
     exportBtn.addEventListener('click', () => {
       if (!messages.some(msg => msg.role === 'user')) {
         exportLabel.textContent = 'Nothing to export yet - start the conversation first';
@@ -589,9 +670,9 @@ Paste your draft whenever you're ready. Remember to export the full transcript a
       }
       const header = T1.headerLines({
         course: 'HIST 151 - Sources From the Past',
-        title: 'ProfessorAustinBot conversation transcript - Chapter ' + tag,
-        version: typeof BOT_VERSION !== 'undefined' ? BOT_VERSION : 'Tier 1 2026-12-26',
-        exchanges: T1.exchangeCount(messages),
+        title: 'ProfessorAustinBot conversation transcript - ' + hist151ChapterLabel(tag),
+        version: typeof BOT_VERSION !== 'undefined' ? BOT_VERSION : 'v1.1 (2026-12-26)',
+        exchanges: T1.postDraftExchanges(messages) + ' of 3 (post-draft)',
         verdict: T1.lastVerdict(messages, t1Verdict)
       }).concat(['', '==================================================', '']).join('\n');
 
@@ -601,7 +682,7 @@ Paste your draft whenever you're ready. Remember to export the full transcript a
           const who = msg.role === 'user' ? 'STUDENT' : 'PROFESSOR AUSTINBOT';
           const meta = T1.messageMeta(msg, prevTs, msg.role === 'user');
           prevTs = meta.nextPrev;
-          return who + meta.text + ':\n' + msg.content + '\n';
+          return who + meta.text + ':\n' + T1.cleanExportText(msg.content) + '\n';
         })
         .join('\n---\n\n');
 
